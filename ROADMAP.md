@@ -17,19 +17,20 @@ Evidence: [full foundation and agent workflow](https://github.com/RuchirChawdhry
 - [x] Project-local MCP query tools: list_tasks, compact_context, symbols, call_graph, dependency_graph, reverse_dependencies, related_tests, code_metrics, release_status and registry_info.
 - [x] Wiki and website infrastructure; CI evidence uploads.
 
-## Implemented in the tooling change; validation pending
+## Validated API and security tooling
 
-- [ ] API Extractor public declaration reports, explicit baseline updates, and release comparison.
-- [ ] TypeDoc HTML and JSON documentation.
-- [ ] Secretlint recommended rules, staged-file scanning and release checks.
-- [ ] Real tool acceptance tests: changed API rejected, generated documentation verified, synthetic credential rejected and masked.
+Evidence: [tooling validation](https://github.com/RuchirChawdhry/copier-npm-module/actions/runs/47667529576).
+
+- [x] API Extractor public declaration reports, explicit baseline updates, and release comparison.
+- [x] TypeDoc HTML and JSON documentation.
+- [x] Secretlint recommended rules, staged-file scanning and release checks.
+- [x] Real tool acceptance tests: changed API rejected, generated documentation verified, synthetic credential rejected and masked.
 
 ## Remaining priorities
 
 ### Publishing infrastructure
 - [ ] Bundle reproducible root and local MCP lockfiles in the template; current CI lock snapshots are not a substitute.
-- [ ] Generate module-level CI and authorized release workflows; reuse central ci-workflows where practical.
-- [ ] npm trusted publishing/OIDC, staged publication where supported, first-publication onboarding, explicit approval and post-publication verification.
+- [ ] Generated CI, staged OIDC release and post-publication verification workflows, exact tarball receipts and maintainer onboarding helpers: implemented, template validation pending. Live npm onboarding, staging, approval and published-package verification require a real authorized package.
 
 ### Package compatibility
 - [ ] Node.js, browser and universal target profiles; optional dual ESM/CJS exports and real consumers.

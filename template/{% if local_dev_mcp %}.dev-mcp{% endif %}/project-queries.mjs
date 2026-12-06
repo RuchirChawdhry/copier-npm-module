@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { currentModel } from "./index.mjs";
 import { manifest } from "./index-source.mjs";
@@ -67,6 +68,20 @@ function artifacts() {
   return Object.fromEntries(paths.map((file) => [file, existsSync(join(root, file))]));
 }
 
+// Check a local receipt without executing release commands or exposing credentials.
+function candidateStatus(pkg) {
+  try {
+    const dir = join(root, ".artifacts/release");
+    const receipt = JSON.parse(readFileSync(join(dir, "candidate.json"), "utf8"));
+    const digest = "sha512-" + createHash("sha512").update(readFileSync(join(dir, "package.tgz"))).digest("base64");
+    const valid = receipt.integrity === digest && receipt.name === pkg.name && receipt.version === pkg.version;
+    return { state: valid ? "present" : "mismatch", version: receipt.version,
+      commit: receipt.commit, dirty: receipt.dirty, integrity: receipt.integrity };
+  } catch {
+    return { state: "missing-or-unreadable" };
+  }
+}
+
 // Provide observable local release facts without running builds, publishing or registry requests.
 export function releaseStatus() {
   const pkg = manifest();
@@ -74,8 +89,8 @@ export function releaseStatus() {
   const tag = git(["tag", "--list", "v" + pkg.version, pkg.version]);
   return { package: pkg.name, version: pkg.version, private: Boolean(pkg.private),
     git: { available: status.ok, clean: status.ok ? !status.output : null, versionTags: tag.ok ? tag.output.split("\n").filter(Boolean) : null },
-    pendingChangesets: pendingChangesets(), artifacts: artifacts(),
-    readiness: "unverified", publication: "not-checked", next: ["task release", "registry_info"],
+    pendingChangesets: pendingChangesets(), artifacts: artifacts(), candidate: candidateStatus(pkg),
+    readiness: "unverified", publication: "not-checked", next: ["task release:prepare", "registry_info"],
     note: "Artifact presence is not proof of freshness or successful validation. No publish or release action was executed." };
 }
 

@@ -1,0 +1,103 @@
+name: Release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Expected package.json version
+        required: true
+        type: string
+      stage:
+        description: Stage on npm (explicit maintainer authorization required)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    outputs:
+      digest: ${{ steps.receipt.outputs.digest }}
+      tag: ${{ steps.receipt.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: RuchirChawdhry/ci-workflows/actions/setup-task@e28bc1d4e4fa5a17771d6458db70f629f0722f51
+        with:
+          version: '3.55.0'
+      - name: Validate release identity
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const p = JSON.parse(fs.readFileSync("package.json"));
+            const repo = p.repository.url.replace(/^git\+https:\/\/github\.com\//, "").replace(/\.git$/, "");
+            if (p.version !== process.env.EXPECTED_VERSION || repo !== process.env.GITHUB_REPOSITORY || p.private) throw Error("Release identity mismatch");
+          '
+          test -f package-lock.json
+          test -z "$(git status --porcelain)"
+      - name: Install clean dependencies (no release cache)
+        run: npm ci --no-audit --no-fund
+      - name: Validate and retain exact distribution
+        run: |
+          task release:prepare
+          test -z "$(git status --porcelain)"
+      - name: Record validated digest and channel
+        id: receipt
+        run: |
+          echo "digest=$(sha512sum .artifacts/release/package.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "tag=$(node -p 'require("./package.json").version.includes("-") ? "next" : "latest"')" >> "$GITHUB_OUTPUT"
+          cat .artifacts/release/candidate.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: npm-release-candidate
+          path: .artifacts/release/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  stage:
+    if: inputs.stage && github.ref == 'refs/heads/main'
+    needs: prepare
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install known staging-capable npm CLI
+        run: npm install --global npm@11.21.3 --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: npm-release-candidate
+          path: candidate
+      - name: Check exact distribution digest
+        env:
+          EXPECTED_DIGEST: ${{ needs.prepare.outputs.digest }}
+        run: printf '%s  %s\n' "$EXPECTED_DIGEST" candidate/package.tgz | sha512sum --check
+      - name: Stage using OIDC only
+        env:
+          DIST_TAG: ${{ needs.prepare.outputs.tag }}
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+        run: |
+          npm stage publish ./candidate/package.tgz --access public --tag "$DIST_TAG" --ignore-scripts
+          echo "Staging succeeded; maintainer approval is required on npm." >> "$GITHUB_STEP_SUMMARY"

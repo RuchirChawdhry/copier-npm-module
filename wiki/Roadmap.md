@@ -8,13 +8,13 @@ The ESM TypeScript scaffold, default developer tooling, strict lint and diagnost
 
 ## Tooling extension
 
-API Extractor, TypeDoc and Secretlint are included in the proposed tooling change. Validation of those additions is tracked separately from the completed foundation.
+API Extractor, TypeDoc and Secretlint have passed [tooling validation](https://github.com/RuchirChawdhry/copier-npm-module/actions/runs/47667529576). The generated CI and staged OIDC publishing workflows, candidate receipts, onboarding helpers and post-publication verification are implemented in the publishing change; validation remains pending. A real authorized npm release is still needed to prove live behavior.
 
 ## Next priorities
 
 | Area | Remaining |
 | --- | --- |
-| Publishing | Bundled lockfiles, generated CI/release workflows, OIDC/staged publication and post-publish verification |
+| Publishing | Bundled lockfiles; validate generated CI/release workflows and perform a real authorized staged release |
 | Compatibility | Node/browser/universal targets, optional dual ESM/CJS, actual consumer tests |
 | Agent intelligence | Public API diffs, multi-entry indexing, efficient refresh and relevant central MCP schema alignment |
 | Quality | Additional controls only where justified by evidence |
