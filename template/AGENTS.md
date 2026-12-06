@@ -25,3 +25,11 @@ When the repository-local dev-mcp is enabled, use its code intelligence before b
 - `dependency_status` (Knip): detect unused internal exports, files and dependencies; public exports are not unused just because no local caller exists.
 
 Use scoped queries and small limits (default 30, maximum 100). Verify returned locations against current source; these tools are read-only and on-demand, not a persistent index. For direct structural searches use `cd .dev-mcp` then `npm exec --offline -- ast-grep run -p 'greet($ARG)' -l ts ../src ../tests`. If the local MCP is disabled or replaced, use the available central equivalents or ordinary source inspection. Never add AST tooling to library runtime dependencies.
+
+## Codebase navigation
+
+- When local dev-mcp is enabled, run `task index:status` first; generate with `task index` or `generate_index` if missing or stale.
+- Read INDEX.md for the overall structure. Use `get_index` with a section and limit/offset or `file_outline` for targeted information instead of repeatedly scanning all files.
+- Inspect actual signatures, call relationships, reverse references, dependency edges and test mappings before modifying APIs. Use the existing semantic MCP tools to verify important findings against source.
+- Preserve short why/purpose comments on functions. Missing comments are reported; never invent descriptions to make the index appear complete.
+- Refresh after structural changes. Never manually edit INDEX.md or index.json. Do not include coverage in these index files; coverage is a separate test artifact.

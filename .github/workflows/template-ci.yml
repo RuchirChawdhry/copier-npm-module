@@ -216,7 +216,10 @@ jobs:
       - name: Exercise actual MCP tools
         if: ${{ steps.scope.outputs.full == 'true' }}
         working-directory: .ci-generated
-        run: task mcp:test
+        run: |
+          task mcp:test
+          task index
+          task index:check
 
       - name: Smoke test independently installed MCP-free variant
         if: ${{ steps.scope.outputs.full == 'true' }}
@@ -243,6 +246,8 @@ jobs:
           name: npm-template-validation
           path: |
             .ci-generated/.artifacts/
+            .ci-generated/INDEX.md
+            .ci-generated/.dev-mcp/data/index.json
             .ci-generated/coverage/coverage-summary.json
             .ci-generated/package-lock.json
             .ci-generated/.dev-mcp/package-lock.json

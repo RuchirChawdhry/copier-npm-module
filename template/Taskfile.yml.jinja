@@ -112,3 +112,15 @@ tasks:
 {% if local_dev_mcp %}
       - task: mcp:lock
 {% endif %}
+
+{% if local_dev_mcp %}
+  index:
+    desc: Generate a complete codebase index.
+    cmds: [{task: mcp:index}]
+  index:status:
+    cmds: [{task: mcp:index:status}]
+  index:check:
+    cmds: [{task: mcp:index:check}]
+  index:clean:
+    cmds: [{task: mcp:index:clean}]
+{% endif %}

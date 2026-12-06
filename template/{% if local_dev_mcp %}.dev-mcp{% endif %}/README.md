@@ -28,3 +28,9 @@ Examples:
 - search_symbols: {"query":"greet"}
 - find_references: {"path":"src/index.ts","offset":123} (use actual offset from search_symbols)
 - dependency_status: {}
+
+## Codebase index
+
+Run `task index` to generate `INDEX.md` and `.dev-mcp/data/index.json`. Use `task index:status` or the MCP `index_status` tool to check freshness; `task index:check` fails if missing, stale or invalid. `get_index` returns bounded section records and refreshes a stale snapshot; `file_outline` provides targeted navigation. `task index:clean` removes generated files.
+
+All 21 sections are present, with coverage deliberately excluded. Git-visible, non-ignored regular project files are fingerprinted, and JS/TS source is analyzed with the root TypeScript compiler. Purpose comes from actual comments. Knip and Oxlint run locally; unresolved calls, heuristic side effects, approximate metrics and unavailable quality checks are identified. Test mappings are static import/reference associations, not test coverage. The Markdown and JSON are ignored by Git and not published. No LLM or database is required. Generation is explicit, not forced on every install, commit or source edit; agents refresh on demand.

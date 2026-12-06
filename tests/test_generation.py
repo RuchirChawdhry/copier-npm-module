@@ -55,3 +55,13 @@ def test_variants_share_root_dependency_contract(tmp_path):
         manifests.append(json.loads((dst / "package.json").read_text()))
     for key in ("name", "version", "devDependencies", "engines", "exports", "files"):
         assert manifests[0][key] == manifests[1][key]
+
+def test_index_tooling_is_optional(tmp_path):
+    """Index implementation follows the standalone MCP component."""
+    for enabled in (True, False):
+        dst = tmp_path / str(enabled)
+        run_copy(str(ROOT), dst, vcs_ref="HEAD", defaults=True,
+                 data={"local_dev_mcp": enabled})
+        assert (dst / ".dev-mcp/index.mjs").exists() == enabled
+        assert ("task: mcp:index" in (dst / "Taskfile.yml").read_text()) == enabled
+        assert not (dst / "INDEX.md").exists()

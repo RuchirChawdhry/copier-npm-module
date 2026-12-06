@@ -8,6 +8,7 @@ import { z } from "zod";
 import { searchCode, queryAst, inspectAst } from "./syntax.mjs";
 import { searchSymbols, findReferences } from "./semantic.mjs";
 import { dependencyStatus } from "./dependency.mjs";
+import { generateIndex, indexStatus, getIndex, fileOutline } from "./index.mjs";
 
 // Use the library compiler for public API discovery; TSQuery has its own compatible compiler.
 const ts = createRequire(new URL("../package.json", import.meta.url))("typescript");
@@ -72,5 +73,23 @@ server.registerTool("find_references", {
 server.registerTool("dependency_status", {
   description: "Run the existing project Knip dependency and unused-export analysis; return exit status and diagnostics.",
 }, async () => result(dependencyStatus()));
+
+server.registerTool("generate_index", {
+  description: "Generate deterministic INDEX.md and .dev-mcp/data/index.json from current project sources. Writes only generated index files.",
+}, async () => result(generateIndex()));
+
+server.registerTool("index_status", {
+  description: "Check generated index freshness against Git revision, input fingerprint and Markdown content.",
+}, async () => result(indexStatus()));
+
+server.registerTool("get_index", {
+  description: "Retrieve one index section, paginated for arrays; refresh stale index if necessary.",
+  inputSchema: { section: z.enum(["project", "git", "files", "publicApi", "symbols", "imports", "exports", "calls", "references", "testMappings", "dependencyGraph", "sideEffects", "metrics", "quality", "errors", "configuration", "tasks", "todos", "limitations"]), limit, offset: z.number().int().nonnegative().default(0) },
+}, async (args) => result(getIndex(args)));
+
+server.registerTool("file_outline", {
+  description: "Return indexed declarations, imports and exports for a project-relative source path.",
+  inputSchema: { path: z.string(), limit },
+}, async (args) => result(fileOutline(args)));
 
 await server.connect(new StdioServerTransport());

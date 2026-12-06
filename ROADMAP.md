@@ -25,3 +25,6 @@ Changesets, lint-staged, tinybench, fast-check, tsd and pkg-size are mandatory t
 
 ## v0.2 agent workflow
 Implemented in the agent-workflow branch: native strict lint rules, structured diagnostics, selective Vitest modes, Knip/npm dependency analysis, frozen reinstalls after initial lock generation, actual versioned Copier update tests, and actionable JSON status/doctor. Runtime verification is pending. Lockfiles are generated at first init, not embedded in the template.
+
+## Codebase index
+The local MCP generates deterministic Markdown and JSON covering all requested sections except coverage. Runtime fixture and CI verification pending. On-demand full rebuild with fingerprint-based reuse; per-file incremental indexing and SQLite remain future improvements.

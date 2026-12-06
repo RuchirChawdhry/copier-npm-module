@@ -11,3 +11,15 @@ tasks:
     cmds: [node server.mjs]
   test:
     cmds: [npm test]
+
+  index:
+    desc: Generate INDEX.md and structured code intelligence.
+    cmds: [node index-cli.mjs generate]
+  index:status:
+    silent: true
+    cmds: [node index-cli.mjs status]
+  index:check:
+    silent: true
+    cmds: [node index-cli.mjs check]
+  index:clean:
+    cmds: [node index-cli.mjs clean]
