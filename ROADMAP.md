@@ -13,9 +13,12 @@ Goal: a single functional requirement should be enough for an agent to develop a
 - v0.2: tighten lint rules and structured diagnostics, failure/changed-test semantics, lockfile and template-update tests.
 - v0.3: browser/universal and optional dual ESM/CJS outputs; test each supported consumer.
 - v0.4: reusable ci-workflows npm/Copier profiles and evidence uploads; coordinate changes separately.
-- v0.5: Changesets, authorized release workflow, npm trusted publishing, first-publish onboarding and published-package verification.
+- v0.5: authorized release workflow, npm trusted publishing, first-publish onboarding and published-package verification.
 - v0.6: local dev-mcp SQLite index, incremental AST/symbol queries, related tests, tool-contract alignment with central dev-mcp, agent configuration.
-- v0.7: optional TypeDoc, benchmarks, property testing, type tests.
+- v0.7: optional TypeDoc and further developer tooling.
 - v1.0: dogfood by releasing a real module with explicit publication authorization.
 
 Do not mark an item complete without actual validation evidence. No registry writes during template tests.
+
+## Default toolchain extension
+Changesets, lint-staged, tinybench, fast-check, tsd, Renovate and pkg-size are mandatory template defaults. Validation is pending the extended CI run. Renovate requires installation/onboarding of the bot separately. Benchmarks report measurements without imposing arbitrary timing gates.

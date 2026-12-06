@@ -46,6 +46,19 @@ jobs:
       - working-directory: .ci-generated
         run: task build
       - working-directory: .ci-generated
+        run: task coverage
+      - working-directory: .ci-generated
+        run: task bench
+      - working-directory: .ci-generated
+        run: task size
+      - working-directory: .ci-generated
+        run: |
+          git config user.name "Template CI"
+          git config user.email "ci@example.invalid"
+          git add src tests
+          git commit -m "test: verify generated pre-commit hook"
+          npm run changeset:status -- --since=HEAD
+      - working-directory: .ci-generated
         run: npm run release:dry
       - if: matrix.mcp == 'true'
         working-directory: .ci-generated

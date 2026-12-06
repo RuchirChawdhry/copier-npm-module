@@ -19,7 +19,7 @@ function npm(args, cwd = root) {
 try {
   const [packed] = JSON.parse(npm(["pack", "--json", "--ignore-scripts", "--pack-destination", consumer]));
   const tarball = join(consumer, packed.filename);
-  const forbidden = packed.files.filter(({ path }) => !/^(dist\/|package\.json$|README\.md$|LICENSE$)/.test(path));
+  const forbidden = packed.files.filter(({ path }) => !/^(dist\/|package\.json$|README\.md$|LICENSE$|CHANGELOG\.md$)/.test(path));
   if (forbidden.length) throw new Error(`Unexpected package files: ${JSON.stringify(forbidden)}`);
 
   if (process.argv.includes("--check-only")) {
