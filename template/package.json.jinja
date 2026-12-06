@@ -44,6 +44,7 @@
     "changeset:version": "changeset version",
     "build": "tsdown",
     "package:check": "node scripts/smoke-package.mjs --check-only",
+    "package:verify": "node scripts/smoke-package.mjs --check-and-test",
     "test:package": "node scripts/smoke-package.mjs",
     "deps:unused": "node scripts/report.mjs knip exec --offline -- knip --reporter json",
     "deps:check": "node scripts/report.mjs dependencies ls --depth=0 --json",

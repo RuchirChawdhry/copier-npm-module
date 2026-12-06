@@ -27,9 +27,11 @@ def main():
     locks = [ROOT / "package-lock.json"]
     if (ROOT / ".dev-mcp").exists():
         locks.append(ROOT / ".dev-mcp/package-lock.json")
-    before = {path: path.read_bytes() for path in locks}
-    run("task", "init")
-    assert all(path.read_bytes() == value for path, value in before.items())
+    if "--frozen-install-verified" not in sys.argv[2:]:
+        before = {path: path.read_bytes() for path in locks}
+        run("task", "init")
+        assert all(path.read_bytes() == value for path, value in before.items())
+    assert all(path.is_file() for path in locks)
     run("task", "doctor")
     run("task", "status")
     for kind in ["doctor", "status"]:

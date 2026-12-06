@@ -1,2 +1,2 @@
 copier==9.14.1
-pytest
+pytest==9.2.0

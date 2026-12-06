@@ -42,8 +42,7 @@ tasks:
   build:
     cmds:
       - npm run build
-      - npm run package:check
-      - npm run test:package
+      - npm run package:verify
       - npm run test:types
   release:
     desc: Validate a release without publishing.

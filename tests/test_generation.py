@@ -44,3 +44,14 @@ def test_render(tmp_path, local_dev_mcp, name):
             assert dependency not in package["devDependencies"]
         assert (dst / ".dev-mcp/syntax.mjs").is_file()
         assert (dst / ".dev-mcp/semantic.mjs").is_file()
+
+def test_variants_share_root_dependency_contract(tmp_path):
+    """The MCP-free smoke test can reuse the exact root lockfile safely."""
+    manifests = []
+    for enabled in (True, False):
+        dst = tmp_path / str(enabled)
+        run_copy(str(ROOT), dst, vcs_ref="HEAD", defaults=True,
+                 data={"package_name": "@example/template-smoke", "local_dev_mcp": enabled})
+        manifests.append(json.loads((dst / "package.json").read_text()))
+    for key in ("name", "version", "devDependencies", "engines", "exports", "files"):
+        assert manifests[0][key] == manifests[1][key]
