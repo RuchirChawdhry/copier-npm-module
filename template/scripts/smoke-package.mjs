@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -63,14 +63,20 @@ function verifyInstalled(tarball) {
   if (installed.integrity !== integrity(tarball)) throw new Error("Installed registry integrity mismatch");
 }
 
+// Record the source revision even for an unborn checkout; dirty candidates are local-only.
+function sourceRevision() {
+  const head = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" });
+  const status = execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" });
+  return { commit: head.status === 0 ? head.stdout.trim() : null, dirty: Boolean(status.trim()) };
+}
+
 // Persist only the validated candidate and its exact source and content identity.
 function saveCandidate(tarball) {
   const dir = ".artifacts/release";
   mkdirSync(dir, { recursive: true });
-  const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   copyFileSync(tarball, join(dir, "package.tgz"));
   const receipt = { schemaVersion: 1, name: manifest.name, version: manifest.version,
-    repository: manifest.repository.url, commit, integrity: integrity(tarball) };
+    repository: manifest.repository.url, ...sourceRevision(), integrity: integrity(tarball) };
   writeFileSync(join(dir, "candidate.json"), JSON.stringify(receipt, null, 2) + "\n");
   console.log(JSON.stringify(receipt));
 }

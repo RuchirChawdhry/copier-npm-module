@@ -64,7 +64,7 @@ jobs:
             const p = JSON.parse(fs.readFileSync("package.json"));
             const r = JSON.parse(fs.readFileSync("candidate/candidate.json"));
             const digest = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync("candidate/package.tgz")).digest("base64");
-            if (r.commit !== process.env.EXPECTED_COMMIT || r.name !== p.name || r.version !== p.version || r.integrity !== digest) throw Error("Candidate receipt mismatch");
+            if (r.dirty || r.commit !== process.env.EXPECTED_COMMIT || r.name !== p.name || r.version !== p.version || r.integrity !== digest) throw Error("Candidate receipt mismatch");
             fs.appendFileSync(process.env.GITHUB_OUTPUT, "version=" + p.version + "\n");
           '
       - run: npm ci --no-audit --no-fund

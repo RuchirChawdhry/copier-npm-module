@@ -54,7 +54,7 @@ function onboard() {
   requireNpm();
   const receipt = candidate();
   const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  if (receipt.commit !== head) throw new Error("Check out the exact candidate commit before staging.");
+  if (receipt.dirty || receipt.commit !== head) throw new Error("Use a clean, committed candidate and check out its exact commit before staging.");
   npm(["stage", "publish", join(dir, "package.tgz"), "--access", "public", "--tag", distTag(), "--ignore-scripts"]);
 }
 
