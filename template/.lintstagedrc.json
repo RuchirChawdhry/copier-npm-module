@@ -1,4 +1,5 @@
 {
+  "*": "secretlint --no-glob --no-gitignore",
   "*.{ts,mts,cts,js,mjs,cjs}": [
     "oxlint --fix",
     "oxfmt"

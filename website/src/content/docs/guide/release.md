@@ -5,11 +5,13 @@ description: Prepare a package for publication without registry writes.
 
 ## Validate before publication
 
+First establish the API baseline with `task api:update`, review and commit `api/index.api.md`. For subsequent intentional API changes, review the report diff before accepting it.
+
 ```sh
 task release
 ```
 
-The task runs linting, tests, build, package checks and size measurement before npm publish --dry-run --ignore-scripts.
+The task runs linting, tests, build, package checks, unused-dependency analysis, API contract comparison, Secretlint and size measurement before npm publish --dry-run --ignore-scripts. Run `task docs` to regenerate the local API reference when exports change.
 
 ## Version changes
 

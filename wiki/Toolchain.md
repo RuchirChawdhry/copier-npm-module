@@ -16,7 +16,9 @@
 | lint-staged | Staged-file validation |
 | Tinybench | Benchmarks |
 | pkg-size | Package size analysis |
-| Renovate | Dependency update configuration |
+| API Extractor | Reviewable public declaration contract and JSON API model |
+| TypeDoc | HTML and JSON public API reference |
+| Secretlint | Project and staged-file credential scanning |
 | Local dev-mcp | Optional agent-facing development tools |
 
-The generated package begins without runtime dependencies. Renovate requires bot installation separately; updates are not automatically merged.
+The generated package begins without runtime dependencies. All API/documentation/security tools are development-only; Renovate is not included.

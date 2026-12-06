@@ -60,3 +60,14 @@ Installed by `task init`, or independently via `task mcp:init`. Configure your M
 With local dev-mcp enabled, run `task index` to generate `INDEX.md` and `.dev-mcp/data/index.json`. Use `task index:status` or the MCP `index_status` tool to check freshness; `task index:check` fails if missing, stale or invalid. `get_index` returns bounded section records and refreshes a stale snapshot; `file_outline` provides targeted navigation. `task index:clean` removes generated files.
 
 All approved sections are present, with coverage deliberately excluded. Git-visible, non-ignored regular project files are fingerprinted, and JS/TS source is analyzed with the root TypeScript compiler. Purpose comes from actual comments. Knip and Oxlint run locally; unresolved calls, heuristic side effects, approximate metrics and unavailable quality checks are identified. Test mappings are static import/reference associations, not test coverage. The Markdown and JSON are ignored by Git and not published. No LLM or database is required. Generation is explicit, not forced on every install, commit or source edit; agents refresh on demand.
+
+### API contracts, documentation and secret scanning
+
+| Task | Purpose |
+| --- | --- |
+| task api:update | Build declarations and explicitly create/update the reviewable api/index.api.md baseline |
+| task api:check | Check the built declarations against that baseline without updating it |
+| task docs | Generate HTML in .artifacts/api-docs and structured TypeDoc JSON in .artifacts/typedoc.json |
+| task secrets | Run Secretlint's built-in recommended rules against non-ignored project files |
+
+Initialize the API baseline with `task api:update` and commit the report. Review report diffs whenever the public API changes; never silently refresh it to pass a release check. API Extractor also emits .artifacts/api-model.api.json. TypeDoc documents the source entrypoint. The existing pre-commit hook now scans all staged files with Secretlint before JS/TS lint/format, including explicitly staged ignored files. The release dry run requires API report verification and a passing secret scan. Scans detect known patterns, not every possible secret, and do not inspect Git history. Never add real credentials to a fixture or publish secret values in diagnostics.

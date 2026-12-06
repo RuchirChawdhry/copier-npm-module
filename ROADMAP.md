@@ -1,30 +1,48 @@
 # Roadmap
 
-Goal: a single functional requirement should be enough for an agent to develop a publishable npm library. No central dev-mcp dependency.
+Goal: a single functional requirement should be enough for an agent to develop a publishable npm library. The local dev-mcp serves one project and is independently removable.
 
-## Foundation (v0.1)
-- [ ] Render a scoped or unscoped TypeScript ESM library with no runtime dependencies.
-- [ ] Provide Node 24, npm, tsdown, Oxlint, Oxfmt, Vitest, coverage, publint, ATTW and Knip.
-- [ ] Provide standard Taskfile commands and actual installed-tarball verification.
-- [ ] Include a separately installable, optional repository-local MCP server with a basic context, task inventory and public API tool.
-- [ ] Verify generation, build, test, pack and MCP opt-out on ubuntu-slim.
+## Implemented and validated
 
-## Subsequent milestones
-- v0.2: tighten lint rules and structured diagnostics, failure/changed-test semantics, lockfile and template-update tests.
-- v0.3: browser/universal and optional dual ESM/CJS outputs; test each supported consumer.
-- v0.4: reusable ci-workflows npm/Copier profiles and evidence uploads; coordinate changes separately.
-- v0.5: authorized release workflow, npm trusted publishing, first-publish onboarding and published-package verification.
-- v0.6: local dev-mcp SQLite index, incremental AST/symbol queries, related tests, tool-contract alignment with central dev-mcp, agent configuration.
-- v0.7: optional TypeDoc and further developer tooling.
-- v1.0: dogfood by releasing a real module with explicit publication authorization.
+Evidence: [full foundation and agent workflow](https://github.com/RuchirChawdhry/copier-npm-module/actions/runs/47661442339), [merged index validation](https://github.com/RuchirChawdhry/copier-npm-module/actions/runs/47661788841), [project-local MCP query validation](https://github.com/RuchirChawdhry/copier-npm-module/actions/runs/47662724917), [website build](https://github.com/RuchirChawdhry/copier-npm-module/actions/runs/47662724977). These are successful runs on ubuntu-slim; Windows and other runtimes are not established by them.
 
-Do not mark an item complete without actual validation evidence. No registry writes during template tests.
+- [x] Scoped and unscoped TypeScript ESM libraries; Node 24; zero runtime dependencies.
+- [x] npm, tsdown, Oxlint, Oxfmt, Vitest and coverage, publint, ATTW, Knip, Changesets, Go Task, lint-staged, Tinybench, fast-check, tsd and pkg-size.
+- [x] Standard development tasks, installed-tarball JS/TS consumer tests and publication dry run.
+- [x] Strict lint rules, structured diagnostics, environment doctor/status, and native selective and failed-test execution.
+- [x] Copier generation and versioned update tests, including MCP opt-out and removal.
+- [x] CI caching, frozen reinstall tests, selective documentation-only validation and ubuntu-slim runtime reuse.
+- [x] Standalone AST development MCP: ast-grep, TSQuery, Oxc Parser, ts-morph and TypeScript compiler.
+- [x] Deterministic INDEX.md and JSON index covering all 21 requested sections (coverage deliberately excluded), with freshness checks.
+- [x] Project-local MCP query tools: list_tasks, compact_context, symbols, call_graph, dependency_graph, reverse_dependencies, related_tests, code_metrics, release_status and registry_info.
+- [x] Wiki and website infrastructure; CI evidence uploads.
 
-## Default toolchain extension
-Changesets, lint-staged, tinybench, fast-check, tsd and pkg-size are mandatory template defaults. Validation is pending the extended CI run. Benchmarks report measurements without imposing arbitrary timing gates.
+## Implemented in the tooling change; validation pending
 
-## v0.2 agent workflow
-Implemented in the agent-workflow branch: native strict lint rules, structured diagnostics, selective Vitest modes, Knip/npm dependency analysis, frozen reinstalls after initial lock generation, actual versioned Copier update tests, and actionable JSON status/doctor. Runtime verification is pending. Lockfiles are generated at first init, not embedded in the template.
+- [ ] API Extractor public declaration reports, explicit baseline updates, and release comparison.
+- [ ] TypeDoc HTML and JSON documentation.
+- [ ] Secretlint recommended rules, staged-file scanning and release checks.
+- [ ] Real tool acceptance tests: changed API rejected, generated documentation verified, synthetic credential rejected and masked.
 
-## Codebase index
-The local MCP generates deterministic Markdown and JSON covering all requested sections except coverage. Runtime fixture and CI verification pending. On-demand full rebuild with fingerprint-based reuse; per-file incremental indexing and SQLite remain future improvements.
+## Remaining priorities
+
+### Publishing infrastructure
+- [ ] Bundle reproducible root and local MCP lockfiles in the template; current CI lock snapshots are not a substitute.
+- [ ] Generate module-level CI and authorized release workflows; reuse central ci-workflows where practical.
+- [ ] npm trusted publishing/OIDC, staged publication where supported, first-publication onboarding, explicit approval and post-publication verification.
+
+### Package compatibility
+- [ ] Node.js, browser and universal target profiles; optional dual ESM/CJS exports and real consumers.
+- [ ] Supported runtime/version matrix and compatibility checks.
+
+### Agent intelligence and public API
+- [ ] Public API diff and semver impact assessment (API Extractor reports changes but does not classify all breaking changes).
+- [ ] Multi-entry public API indexing, stronger token budgets, targeted index queries and incremental refresh where measured useful.
+- [ ] Align relevant local tool schemas with the future central dev-mcp. No project discovery or background central service in the template.
+- [ ] Defer persistent SQLite unless a demonstrated need arises.
+
+### Release quality and dogfooding
+- [ ] Optional dependency audits, security policy, package-size budgets and performance regression controls as justified.
+- [ ] Publish a real dogfooded module with explicit authorization and validate from the public registry.
+
+No registry writes occur during template tests. Mark items complete only after relevant validation passes.

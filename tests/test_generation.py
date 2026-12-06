@@ -30,9 +30,9 @@ def test_render(tmp_path, local_dev_mcp, name):
     assert ("task: mcp:init" in tasks) == local_dev_mcp
     assert not (dst / "server.mjs").exists()
 
-    for dependency in ["@changesets/cli", "lint-staged", "tinybench", "fast-check", "tsd", "pkg-size"]:
+    for dependency in ["@changesets/cli", "lint-staged", "tinybench", "fast-check", "tsd", "pkg-size", "@microsoft/api-extractor", "typedoc", "secretlint"]:
         assert dependency in package["devDependencies"]
-    for filename in [".changeset/config.json", ".lintstagedrc.json", ".githooks/pre-commit", "test-d/index.test-d.ts", "benchmarks/greet.bench.ts"]:
+    for filename in [".changeset/config.json", ".lintstagedrc.json", ".githooks/pre-commit", "test-d/index.test-d.ts", "benchmarks/greet.bench.ts", "api-extractor.json", "typedoc.json", ".secretlintrc.json", "api/README.md"]:
         assert (dst / filename).is_file()
 
     assert not (dst / "renovate.json").exists()
