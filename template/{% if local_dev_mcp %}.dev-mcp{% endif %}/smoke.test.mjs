@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 test("local MCP exposes working context and public API tools", async () => {
   const client = new Client({ name: "smoke-test", version: "0.1.0" });
@@ -12,6 +12,7 @@ test("local MCP exposes working context and public API tools", async () => {
   });
   await client.connect(transport);
   try {
+    assert.equal(client.getProtocolEra(), "legacy");
     const tools = await client.listTools();
     assert.ok(tools.tools.some((tool) => tool.name === "project_context"));
     assert.ok(tools.tools.some((tool) => tool.name === "generate_index"));
@@ -32,8 +33,8 @@ test("local MCP exposes working context and public API tools", async () => {
 });
 
 // Connect to a real MCP process so every analysis engine is exercised.
-async function withClient(callback) {
-  const client = new Client({ name: "ast-smoke", version: "0.1.0" });
+async function withClient(callback, mode = "legacy") {
+  const client = new Client({ name: "ast-smoke", version: "0.1.0" }, { versionNegotiation: { mode } });
   await client.connect(new StdioClientTransport({
     command: process.execPath,
     args: [fileURLToPath(new URL("./server.mjs", import.meta.url))],
@@ -117,4 +118,29 @@ async function projectChecks(client) {
 test("project-local MCP queries expose index, tasks and release facts", async () => {
   await withClient(indexedChecks);
   await withClient(projectChecks);
+});
+
+// Exercise the complete advertised interface, defaults and protocol-level error behavior.
+async function modernChecks(client) {
+  assert.equal(client.getProtocolEra(), "modern");
+  const { tools } = await client.listTools();
+  assert.equal(tools.length, 23);
+  assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+    "ast_query", "call_graph", "code_metrics", "compact_context", "dependency_graph",
+    "dependency_status", "file_outline", "find_references", "generate_index", "get_index",
+    "index_status", "inspect_ast", "list_tasks", "project_context", "public_api",
+    "registry_info", "related_tests", "release_status", "reverse_dependencies", "search_code",
+    "search_symbols", "symbols", "task_list",
+  ]);
+  const schema = tools.find((tool) => tool.name === "symbols").inputSchema;
+  assert.equal(schema.type, "object");
+  const symbols = await call(client, "symbols", { query: "greet" });
+  assert.ok(symbols.records.some((item) => item.name === "greet"));
+  const invalid = await client.callTool({ name: "symbols", arguments: { limit: 0 } });
+  assert.ok(invalid.isError);
+  await assert.rejects(client.callTool({ name: "not_a_registered_tool" }), { code: -32602 });
+}
+
+test("SDK v2 serves the modern protocol with the existing tool contract", async () => {
+  await withClient(modernChecks, { pin: "2026-07-28" });
 });

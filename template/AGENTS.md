@@ -47,3 +47,5 @@ Use scoped queries and small limits (default 30, maximum 100). Verify returned l
 - Run task api:update to establish the first API report, or only after an intentional API change. Review and commit api/index.api.md; use task api:check before release.
 - Keep TSDoc/JSDoc comments meaningful and regenerate API documentation with task docs when the exported API changes. Do not edit generated HTML or JSON.
 - Run task secrets before release. Secretlint also checks staged files; do not disable its rules or commit credentials to resolve findings. Redact sensitive values and report only locations/rules.
+
+The local dev-mcp uses official MCP SDK v2 over stdio. Preserve the tool contract and use Standard Schema-compatible `z.object()` inputs when adding tools. Test both protocol eras with `task mcp:test`.
