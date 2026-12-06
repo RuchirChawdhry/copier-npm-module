@@ -40,6 +40,7 @@ def main():
     probe.write_text(good)
     run("git", "add", ".")
     run("git", "commit", "-m", "test: establish selection baseline")
+    good = probe.read_text()
     run("task", "test")
     probe.write_text(good.replace("toBe(1)", "toBe(2)"))
     run("task", "test", expected=1)

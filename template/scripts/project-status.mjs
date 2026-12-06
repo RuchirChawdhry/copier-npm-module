@@ -18,7 +18,10 @@ function probe(command, args, cwd = ".") {
 // Use npm's native dependency-tree check, including its exit status.
 function dependencies(cwd) {
   const result = probe(process.execPath, [process.env.npm_execpath, "ls", "--depth=0", "--json"], cwd);
-  return { ...result, lockfile: existsSync(join(cwd, "package-lock.json")) };
+  const { stdout, ...state } = result;
+  let tree = null;
+  try { tree = JSON.parse(stdout); } catch { /* npm may fail before emitting JSON. */ }
+  return { ...state, tree, lockfile: existsSync(join(cwd, "package-lock.json")) };
 }
 
 // List last-run evidence without claiming that it covers the current source.
