@@ -8,10 +8,14 @@ const mcpEnabled = existsSync(".dev-mcp/package.json");
 
 // Collect command status without network access or shell interpolation.
 function probe(command, args, cwd = ".") {
-  const result = spawnSync(command, args, { cwd, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+  const { status, stdout, stderr, error } = spawnSync(command, args, {
+    cwd, encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
+  });
   return {
-    ok: result.status === 0, exitCode: result.status, stdout: result.stdout?.trim() ?? "",
-    stderr: result.stderr?.trim() ?? result.error?.message ?? "",
+    ok: status === 0,
+    exitCode: status,
+    stdout: String(stdout || "").trim(),
+    stderr: String(stderr || error || "").trim(),
   };
 }
 
