@@ -7,7 +7,7 @@ Goal: a single functional requirement should be enough for an agent to develop a
 - [ ] Provide Node 24, npm, tsdown, Oxlint, Oxfmt, Vitest, coverage, publint, ATTW and Knip.
 - [ ] Provide standard Taskfile commands and actual installed-tarball verification.
 - [ ] Include a separately installable, optional repository-local MCP server with a basic context, task inventory and public API tool.
-- [ ] Verify generation, build, test, pack and MCP opt-out on Linux and Windows.
+- [ ] Verify generation, build, test, pack and MCP opt-out on ubuntu-slim.
 
 ## Subsequent milestones
 - v0.2: tighten lint rules and structured diagnostics, failure/changed-test semantics, lockfile and template-update tests.
