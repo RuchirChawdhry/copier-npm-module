@@ -65,3 +65,25 @@ def test_index_tooling_is_optional(tmp_path):
         assert (dst / ".dev-mcp/index.mjs").exists() == enabled
         assert ("task: mcp:index" in (dst / "Taskfile.yml").read_text()) == enabled
         assert not (dst / "INDEX.md").exists()
+
+def test_release_workflows_are_generated_and_isolated(tmp_path):
+    """Validate the actual rendered workflow contracts without dispatching a publish."""
+    import yaml
+    dst = tmp_path / "release-project"
+    run_copy(str(ROOT), dst, vcs_ref="HEAD", defaults=True,
+             data={"package_name": "@example/release-test", "local_dev_mcp": False})
+    workflows = dst / ".github/workflows"
+    stage = yaml.safe_load((workflows / "release.yml").read_text())
+    verify = yaml.safe_load((workflows / "release-verify.yml").read_text())
+    ci = yaml.safe_load((workflows / "ci.yml").read_text())
+    triggers = stage.get("on", stage.get(True))
+    assert set(triggers) == {"workflow_dispatch"}
+    assert triggers["workflow_dispatch"]["inputs"]["stage"]["default"] is False
+    assert stage["permissions"] == {"contents": "read"}
+    assert stage["jobs"]["stage"]["permissions"]["id-token"] == "write"
+    assert "id-token" not in str(stage["jobs"]["prepare"])
+    assert "npm stage publish" in (workflows / "release.yml").read_text()
+    assert "npm publish " not in (workflows / "release.yml").read_text()
+    assert "id-token" not in str(ci)
+    assert "id-token" not in str(verify)
+    assert (dst / "docs/PUBLISHING.md").is_file()

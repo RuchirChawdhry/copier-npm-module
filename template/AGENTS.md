@@ -47,3 +47,10 @@ Use scoped queries and small limits (default 30, maximum 100). Verify returned l
 - Run task api:update to establish the first API report, or only after an intentional API change. Review and commit api/index.api.md; use task api:check before release.
 - Keep TSDoc/JSDoc comments meaningful and regenerate API documentation with task docs when the exported API changes. Do not edit generated HTML or JSON.
 - Run task secrets before release. Secretlint also checks staged files; do not disable its rules or commit credentials to resolve findings. Redact sensitive values and report only locations/rules.
+
+## Release handoff
+
+- Read docs/PUBLISHING.md. Prepare an exact candidate using task release:prepare; report its version, commit, SHA-512 integrity and actual validation results.
+- Commit lockfiles and reviewed API reports. Never stage, register trust, approve, reject, dispatch a staging run, create a GitHub release or publish without explicit maintainer authorization. Authentication/2FA commands are maintainer-only.
+- A validation-only release workflow is safe to request when authorized to run CI; staging is a separate explicit input. Never put npm credentials or OTPs in files, prompts or CI logs.
+- After approval, verify the published artifact using the original candidate receipt. Do not rebuild and claim it is the same artifact. Public metadata cannot reveal pending stages.
