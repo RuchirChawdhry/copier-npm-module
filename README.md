@@ -1,7 +1,9 @@
 # copier-npm-module
 
 <p align="center">
-  <img src="assets/replicator-paradox.png" alt="Replicator Paradox emblem" width="125" height="125">
+  <a href="https://github.com/RuchirChawdhry/copier-npm-module">
+    <img src="assets/replicator-paradox.png" alt="copier-npm-module — Replicator Paradox emblem" width="125" height="125">
+  </a>
 </p>
 
 Agent-first Copier template for rapidly prototyping, validating and publishing TypeScript npm libraries.
