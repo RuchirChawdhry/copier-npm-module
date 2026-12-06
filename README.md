@@ -1,0 +1,1 @@
+# copier-npm-module
