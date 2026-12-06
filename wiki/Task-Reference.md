@@ -26,5 +26,9 @@
 | task changeset | Record a change |
 | task changeset:status | Inspect pending changes |
 | task changeset:version | Apply versions and refresh lockfile |
+| task api:update | Build and explicitly create or refresh the API contract |
+| task api:check | Build and compare against the checked-in API contract |
+| task docs | Generate TypeDoc HTML and JSON |
+| task secrets | Scan project files for credential patterns |
 
 Run `task --list-all` in a generated project for the current inventory.

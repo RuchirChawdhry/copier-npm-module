@@ -1,16 +1,23 @@
 # Roadmap
 
-The goal is to give an agent enough scaffolding to turn a single functional requirement into a publishable npm module.
+The goal is to turn a single functional requirement into a publishable npm module.
 
-| Milestone | Scope |
+## Validated foundation
+
+The ESM TypeScript scaffold, default developer tooling, strict lint and diagnostics, Copier updates, optimized CI, local AST dev-mcp, deterministic codebase index and project-local graph/release queries have passed template validation on ubuntu-slim. See [CI evidence](https://github.com/RuchirChawdhry/copier-npm-module/actions/runs/47662724917).
+
+## Tooling extension
+
+API Extractor, TypeDoc and Secretlint are included in the proposed tooling change. Validation of those additions is tracked separately from the completed foundation.
+
+## Next priorities
+
+| Area | Remaining |
 | --- | --- |
-| v0.1 | ESM TypeScript foundation, tooling, package smoke tests and optional local MCP |
-| v0.2 | Structured diagnostics, lint rules and update tests |
-| v0.3 | Browser and universal packages; optional dual ESM/CJS |
-| v0.4 | Reusable npm/Copier CI profiles and evidence |
-| v0.5 | Authorized release workflows and trusted publishing |
-| v0.6 | Local MCP indexing and central tool contract alignment |
-| v0.7 | Optional TypeDoc and further tooling |
-| v1.0 | Publish a real dogfooded library with authorization |
+| Publishing | Bundled lockfiles, generated CI/release workflows, OIDC/staged publication and post-publish verification |
+| Compatibility | Node/browser/universal targets, optional dual ESM/CJS, actual consumer tests |
+| Agent intelligence | Public API diffs, multi-entry indexing, efficient refresh and relevant central MCP schema alignment |
+| Quality | Additional controls only where justified by evidence |
+| Dogfooding | Publish a real module with explicit authorization |
 
-Milestones are not completion claims. Consult the [canonical roadmap](https://github.com/RuchirChawdhry/copier-npm-module/blob/main/ROADMAP.md) and actual CI results for verification.
+Consult the [canonical roadmap](https://github.com/RuchirChawdhry/copier-npm-module/blob/main/ROADMAP.md) and actual CI results. No central project discovery or background service is required in the local template.

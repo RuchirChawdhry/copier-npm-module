@@ -51,6 +51,8 @@ tasks:
       - task: test
       - task: build
       - task: deps:unused
+      - npm run api:check
+      - task: secrets
       - npm run size
       - npm run release:dry
   clean:
@@ -124,3 +126,20 @@ tasks:
   index:clean:
     cmds: [{task: mcp:index:clean}]
 {% endif %}
+
+  api:update:
+    desc: Build declarations and intentionally update the checked-in API report.
+    cmds:
+      - npm run build
+      - npm run api:update
+  api:check:
+    desc: Build declarations and compare against the approved API report.
+    cmds:
+      - npm run build
+      - npm run api:check
+  docs:
+    desc: Generate TypeDoc HTML and JSON API reference.
+    cmds: [npm run docs]
+  secrets:
+    desc: Scan project files for credential patterns without printing raw secrets.
+    cmds: [npm run secrets]

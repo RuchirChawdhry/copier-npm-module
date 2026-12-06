@@ -64,3 +64,14 @@ All additional npm tools are development-only.
 ### AST and code intelligence
 
 The default local dev-mcp includes ast-grep, TSQuery, Oxc Parser and ts-morph, with read-only structural search, selector queries, syntax and module metadata, symbol lookup and semantic references. The TypeScript compiler exposes public exports and the root Knip tool reports dependency issues. See AGENTS.md and .dev-mcp/README.md (when enabled) for examples. No AST engine is a library runtime dependency.
+
+### API contracts, documentation and secret scanning
+
+| Task | Purpose |
+| --- | --- |
+| task api:update | Build declarations and explicitly create/update the reviewable api/index.api.md baseline |
+| task api:check | Check the built declarations against that baseline without updating it |
+| task docs | Generate HTML in .artifacts/api-docs and structured TypeDoc JSON in .artifacts/typedoc.json |
+| task secrets | Run Secretlint's built-in recommended rules against non-ignored project files |
+
+Initialize the API baseline with `task api:update` and commit the report. Review report diffs whenever the public API changes; never silently refresh it to pass a release check. API Extractor also emits .artifacts/api-model.api.json. TypeDoc documents the source entrypoint. The existing pre-commit hook now scans all staged files with Secretlint before JS/TS lint/format, including explicitly staged ignored files. The release dry run requires API report verification and a passing secret scan. Scans detect known patterns, not every possible secret, and do not inspect Git history. Never add real credentials to a fixture or publish secret values in diagnostics.

@@ -41,3 +41,9 @@ Use scoped queries and small limits (default 30, maximum 100). Verify returned l
 - Use code_metrics to investigate complexity; actual Oxlint diagnostics remain authoritative.
 - Inspect release_status for local release facts and registry_info for public registry metadata. Never treat artifact presence or a registry 404 as proof of release readiness or permission to publish.
 - All tools are scoped to this repository. Do not use a project discovery tool.
+
+## API contract and credential safety
+
+- Run task api:update to establish the first API report, or only after an intentional API change. Review and commit api/index.api.md; use task api:check before release.
+- Keep TSDoc/JSDoc comments meaningful and regenerate API documentation with task docs when the exported API changes. Do not edit generated HTML or JSON.
+- Run task secrets before release. Secretlint also checks staged files; do not disable its rules or commit credentials to resolve findings. Redact sensitive values and report only locations/rules.

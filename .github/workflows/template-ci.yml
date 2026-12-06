@@ -185,6 +185,10 @@ jobs:
         working-directory: .ci-generated
         run: task build
 
+      - name: Exercise API report, TypeDoc and secret scanning
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        run: python tests/check_quality_tools.py .ci-generated
+
       - name: Benchmark and measure distribution
         if: ${{ steps.scope.outputs.full == 'true' }}
         working-directory: .ci-generated
@@ -233,6 +237,10 @@ jobs:
           task test
           npm run build
           npm run test:package
+          npm run api:update
+          npm run api:check
+          npm run docs
+          npm run secrets
 
       - name: Full MCP-free release checks
         if: ${{ steps.scope.outputs.full == 'true' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) }}
@@ -246,6 +254,7 @@ jobs:
           name: npm-template-validation
           path: |
             .ci-generated/.artifacts/
+            .ci-generated/api/index.api.md
             .ci-generated/INDEX.md
             .ci-generated/.dev-mcp/data/index.json
             .ci-generated/coverage/coverage-summary.json
