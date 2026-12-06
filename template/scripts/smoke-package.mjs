@@ -18,23 +18,31 @@ function npm(args, cwd = root) {
 
 try {
   const [packed] = JSON.parse(npm(["pack", "--json", "--ignore-scripts", "--pack-destination", consumer]));
-  writeFileSync(join(consumer, "package.json"), JSON.stringify({ private: true, type: "module" }));
-  npm(["install", "--ignore-scripts", "--no-audit", "--no-fund", join(consumer, packed.filename)], consumer);
-
-  // Exercise the installed public API, not a source or workspace import.
-  const name = JSON.stringify(manifest.name);
-  const source = `import { greet } from ${name};\nif (greet("npm") !== "Hello, npm!") throw new Error("Invalid greeting");\n`;
-  writeFileSync(join(consumer, "smoke.mjs"), source);
-  writeFileSync(join(consumer, "smoke.mts"), source);
-  execFileSync(process.execPath, [join(consumer, "smoke.mjs")], { cwd: consumer, stdio: "inherit" });
-  execFileSync(process.execPath, [
-    resolve(root, "node_modules/typescript/bin/tsc"),
-    "--ignoreConfig", "--noEmit", "--strict", "--module", "NodeNext", "smoke.mts"
-  ], { cwd: consumer, stdio: "inherit" });
-
+  const tarball = join(consumer, packed.filename);
   const forbidden = packed.files.filter(({ path }) => !/^(dist\/|package\.json$|README\.md$|LICENSE$)/.test(path));
   if (forbidden.length) throw new Error(`Unexpected package files: ${JSON.stringify(forbidden)}`);
-  console.log("Installed JavaScript and TypeScript package smoke tests passed.");
+
+  if (process.argv.includes("--check-only")) {
+    // Both tools support a prepacked tarball; avoid their internal npm subprocesses.
+    console.log(npm(["exec", "--offline", "--", "publint", "--strict", tarball]));
+    console.log(npm(["exec", "--offline", "--", "attw", "--profile", "esm-only", tarball]));
+  } else {
+    writeFileSync(join(consumer, "package.json"), JSON.stringify({ private: true, type: "module" }));
+    npm(["install", "--ignore-scripts", "--no-audit", "--no-fund", tarball], consumer);
+
+    // Exercise the installed public API, not a source or workspace import.
+    const name = JSON.stringify(manifest.name);
+    const source = `import { greet } from ${name};\nif (greet("npm") !== "Hello, npm!") throw new Error("Invalid greeting");\n`;
+    writeFileSync(join(consumer, "smoke.mjs"), source);
+    writeFileSync(join(consumer, "smoke.mts"), source);
+    execFileSync(process.execPath, [join(consumer, "smoke.mjs")], { cwd: consumer, stdio: "inherit" });
+    execFileSync(process.execPath, [
+      resolve(root, "node_modules/typescript/bin/tsc"),
+      "--ignoreConfig", "--noEmit", "--strict", "--module", "NodeNext", "smoke.mts"
+    ], { cwd: consumer, stdio: "inherit" });
+
+    console.log("Installed JavaScript and TypeScript package smoke tests passed.");
+  }
 } finally {
   rmSync(consumer, { recursive: true, force: true });
 }
