@@ -12,21 +12,19 @@ tasks:
   init:
     desc: Install package development dependencies.
     cmds:
-      - npm install --no-audit --no-fund
+      - if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
       - task: hooks:init
 {% if local_dev_mcp %}
       - task: mcp:init
 {% endif %}
   doctor:
-    cmds:
-      - node --version
-      - npm --version
-      - git --version
-      - task --version
+    desc: Report actionable environment and dependency diagnostics as JSON.
+    silent: true
+    cmds: [npm run --silent doctor]
   status:
-    cmds:
-      - git status --short
-      - npm pkg get name version engines
+    desc: Report repository, lockfile, build and last-run evidence as JSON.
+    silent: true
+    cmds: [npm run --silent status]
   lint:
     cmds:
       - npm run lint
@@ -40,7 +38,7 @@ tasks:
   test:failed:
     cmds: ['npm run test:failed']
   test:changed:
-    cmds: ['npm run test:changed']
+    cmds: ['npm run test:changed -- {% raw %}{{.CLI_ARGS}}{% endraw %}']
   build:
     cmds:
       - npm run build
@@ -53,6 +51,7 @@ tasks:
       - task: lint
       - task: test
       - task: build
+      - task: deps:unused
       - npm run size
       - npm run release:dry
   clean:
@@ -93,3 +92,24 @@ tasks:
     cmds:
       - npm run changeset:version
       - npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+  test:select:
+    desc: Run selected test files or pass Vitest filters after --.
+    cmds: ['npm run test:select -- {% raw %}{{.CLI_ARGS}}{% endraw %}']
+  test:related:
+    desc: Run tests related to explicit source paths after --.
+    cmds: ['npm run test:related -- {% raw %}{{.CLI_ARGS}}{% endraw %}']
+  test:since:
+    desc: Run tests affected by changes since their last execution.
+    cmds: ['npm run test:since']
+  deps:check:
+    cmds: ['npm run deps:check']
+  deps:outdated:
+    cmds: ['npm run deps:outdated']
+  deps:lock:
+    desc: Explicitly refresh the package lock; review and commit changes.
+    cmds:
+      - npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+{% if local_dev_mcp %}
+      - task: mcp:lock
+{% endif %}

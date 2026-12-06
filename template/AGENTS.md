@@ -11,3 +11,5 @@
 - Never publish to npm without explicit authorization. task release is a dry run.
 - Update fast-check properties, public API type tests and benchmarks as the API evolves.
 - Record user-facing changes with Changesets. Run task changeset:version only when preparing an authorized release.
+- Commit lockfiles and use task init for frozen reinstalls; refresh with task deps:lock only after intentional manifest changes.
+- Inspect .artifacts JSON diagnostics before parsing CI logs. Use selective tests during development but full tests before a release.

@@ -2,7 +2,10 @@ version: '3'
 
 tasks:
   init:
-    cmds: [npm install --no-audit --no-fund]
+    cmds:
+      - if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+  lock:
+    cmds: [npm install --package-lock-only --ignore-scripts --no-audit --no-fund]
   serve:
     silent: true
     cmds: [node server.mjs]

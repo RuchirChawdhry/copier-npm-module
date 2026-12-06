@@ -22,3 +22,6 @@ Do not mark an item complete without actual validation evidence. No registry wri
 
 ## Default toolchain extension
 Changesets, lint-staged, tinybench, fast-check, tsd, Renovate and pkg-size are mandatory template defaults. Validation is pending the extended CI run. Renovate requires installation/onboarding of the bot separately. Benchmarks report measurements without imposing arbitrary timing gates.
+
+## v0.2 agent workflow
+Implemented in the agent-workflow branch: native strict lint rules, structured diagnostics, selective Vitest modes, Knip/npm dependency analysis, frozen reinstalls after initial lock generation, actual versioned Copier update tests, and actionable JSON status/doctor. Runtime verification is pending. Lockfiles are generated at first init, not embedded in the template.
