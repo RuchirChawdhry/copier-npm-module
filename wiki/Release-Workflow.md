@@ -28,4 +28,8 @@ Review the version, changelog and lockfile changes. To inspect a package tarball
 
 > [!CAUTION]
 > **No automatic publication**
-> Actual npm publishing, trusted publishing onboarding and post-publication checks are planned milestones. Do not treat a dry run as proof that a package has been published.
+> The scaffold includes staged OIDC publishing and verification infrastructure; actual publication requires authenticated onboarding and maintainer approval. Do not treat a dry run as proof that a package has been published.
+
+## Generated publishing automation
+
+New projects include .github/workflows/ci.yml, release.yml and release-verify.yml. Follow the generated docs/PUBLISHING.md for exact project-specific commands. Use task release:prepare to validate and save a tarball and SHA-512 receipt; dispatch Release candidate on main with stage=false to validate only or explicitly authorize staging with stage=true. The staging job alone receives OIDC permission. First-time onboarding and stage approval require maintainer authentication. After approval, run Verify published package with the original candidate run ID to compare the actual registry bytes, test the installed API and audit signatures. GitHub release creation is opt-in after verification. No token, registry write or trust setup occurs at Copier generation.

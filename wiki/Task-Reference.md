@@ -31,4 +31,13 @@
 | task docs | Generate TypeDoc HTML and JSON |
 | task secrets | Scan project files for credential patterns |
 
+| task release:prepare | Validate and retain exact release tarball and receipt |
+| task release:status | Inspect local candidate identity and digest |
+| task release:onboard | Maintainer-only initial staged submission |
+| task release:trust | Maintainer-only stage-only GitHub trust setup |
+| task release:stage | Explicitly authorized workflow dispatch via gh |
+| task release:list | List pending stages with npm authentication |
+| task release:approve / reject | Maintainer-only exact stage ID and 2FA |
+| task release:verify | Compare and test published package against local receipt |
+
 Run `task --list-all` in a generated project for the current inventory.

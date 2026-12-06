@@ -71,3 +71,7 @@ All approved sections are present, with coverage deliberately excluded. Git-visi
 | task secrets | Run Secretlint's built-in recommended rules against non-ignored project files |
 
 Initialize the API baseline with `task api:update` and commit the report. Review report diffs whenever the public API changes; never silently refresh it to pass a release check. API Extractor also emits .artifacts/api-model.api.json. TypeDoc documents the source entrypoint. The existing pre-commit hook now scans all staged files with Secretlint before JS/TS lint/format, including explicitly staged ignored files. The release dry run requires API report verification and a passing secret scan. Scans detect known patterns, not every possible secret, and do not inspect Git history. Never add real credentials to a fixture or publish secret values in diagnostics.
+
+## Publishing
+
+See [Publishing](docs/PUBLISHING.md) for the generated staged OIDC release pipeline, first-publication onboarding and verification. Run `task release:prepare` to produce a validated tarball and receipt without staging or publishing. Commit lockfiles and the reviewed public API contract before running GitHub CI.

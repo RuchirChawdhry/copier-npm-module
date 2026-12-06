@@ -55,6 +55,9 @@
     "deps:outdated": "node scripts/report.mjs outdated outdated --json",
     "doctor": "node scripts/project-status.mjs doctor",
     "status": "node scripts/project-status.mjs status",
+    "release:pack": "node scripts/smoke-package.mjs --release",
+    "release:verify-package": "node scripts/smoke-package.mjs --published",
+    "release:control": "node scripts/release.mjs",
     "release:dry": "npm publish --dry-run --ignore-scripts",
     "clean": "node scripts/clean.mjs"
   },

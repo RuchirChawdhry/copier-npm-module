@@ -47,14 +47,44 @@ tasks:
   release:
     desc: Validate a release without publishing.
     cmds:
+      - task: release:prepare
+      - npm publish .artifacts/release/package.tgz --dry-run --ignore-scripts
+  release:prepare:
+    desc: Validate and retain one exact release tarball and receipt; no registry writes.
+    cmds:
       - task: lint
       - task: test
-      - task: build
+      - npm run build
+      - npm run test:types
       - task: deps:unused
       - npm run api:check
       - task: secrets
       - npm run size
-      - npm run release:dry
+      - npm run release:pack
+  release:status:
+    silent: true
+    cmds: [npm run --silent release:control -- status]
+  release:onboard:
+    desc: Maintainer only; stage the prepared first release using local npm authentication.
+    cmds: [npm run release:control -- onboard]
+  release:trust:
+    desc: Maintainer only; register stage-only GitHub OIDC trust.
+    cmds: [npm run release:control -- trust]
+  release:stage:
+    desc: Explicitly authorized only; dispatch the staging workflow on main using gh.
+    cmds: [npm run release:control -- dispatch]
+  release:list:
+    desc: Maintainer authentication; list staged versions.
+    cmds: [npm run release:control -- list]
+  release:approve:
+    desc: Maintainer only; approve the exact stage ID after -- with npm 2FA.
+    cmds: ['npm run release:control -- approve {% raw %}{{.CLI_ARGS}}{% endraw %}']
+  release:reject:
+    desc: Maintainer only; reject the exact stage ID after -- with npm 2FA.
+    cmds: ['npm run release:control -- reject {% raw %}{{.CLI_ARGS}}{% endraw %}']
+  release:verify:
+    desc: Compare the published tarball with the local receipt and verify installed API and signatures.
+    cmds: [npm run release:control -- verify]
   clean:
     cmds: [npm run clean]
   dev:

@@ -1,0 +1,98 @@
+name: Verify published package
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Release candidate workflow run ID
+        required: true
+        type: string
+      create_release:
+        description: Create GitHub release after verification
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: npm-release-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
+    outputs:
+      commit: ${{ steps.origin.outputs.commit }}
+      version: ${{ steps.identity.outputs.version }}
+    steps:
+      - name: Validate candidate workflow identity
+        id: origin
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          info=$(curl --fail --silent --show-error -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .event == "workflow_dispatch" and .head_branch == "main" and .path == ".github/workflows/release.yml" and .head_repository.full_name == $repo' <<< "$info" >/dev/null
+          echo "commit=$(jq -r .head_sha <<< "$info")" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.origin.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: npm-release-candidate
+          path: candidate
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Confirm receipt belongs to the checked-out source and tarball
+        id: identity
+        env:
+          EXPECTED_COMMIT: ${{ steps.origin.outputs.commit }}
+        run: |
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import crypto from "node:crypto";
+            const p = JSON.parse(fs.readFileSync("package.json"));
+            const r = JSON.parse(fs.readFileSync("candidate/candidate.json"));
+            const digest = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync("candidate/package.tgz")).digest("base64");
+            if (r.dirty || r.commit !== process.env.EXPECTED_COMMIT || r.name !== p.name || r.version !== p.version || r.integrity !== digest) throw Error("Candidate receipt mismatch");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "version=" + p.version + "\n");
+          '
+      - run: npm ci --no-audit --no-fund
+      - name: Verify installed public package, integrity and registry signatures
+        run: npm run release:verify-package -- candidate/candidate.json
+
+  github-release:
+    if: inputs.create_release && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create release for the verified source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.verify.outputs.commit }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]
+          tag="v$VERSION"
+          endpoint="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          code=$(curl --silent --show-error -o tag.json -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" "$endpoint/commits/$tag")
+          case "$code" in
+            200) jq -e --arg sha "$COMMIT" '.sha == $sha' tag.json >/dev/null ;;
+            404) ;;
+            *) echo "Cannot verify existing tag ($code)" >&2; exit 1 ;;
+          esac
+          jq -n --arg tag "$tag" --arg sha "$COMMIT" --arg version "$VERSION" '{tag_name:$tag,target_commitish:$sha,name:$tag,generate_release_notes:true,prerelease:($version|contains("-"))}' > release.json
+          curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' -H 'Content-Type: application/json' --data @release.json "$endpoint/releases" >/dev/null

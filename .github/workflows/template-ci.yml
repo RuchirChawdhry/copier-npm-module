@@ -217,6 +217,20 @@ jobs:
           task deps:unused
           npm run release:dry
 
+      - name: Exercise release candidate preparation without registry writes
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-generated
+        run: |
+          npm run release:pack
+          npm run --silent release:control -- status
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import crypto from "node:crypto";
+            const r = JSON.parse(fs.readFileSync(".artifacts/release/candidate.json"));
+            const digest = "sha512-" + crypto.createHash("sha512").update(fs.readFileSync(".artifacts/release/package.tgz")).digest("base64");
+            if (r.integrity !== digest) throw Error("Invalid candidate receipt");
+          '
+
       - name: Exercise actual MCP tools
         if: ${{ steps.scope.outputs.full == 'true' }}
         working-directory: .ci-generated
