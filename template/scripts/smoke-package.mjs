@@ -42,7 +42,8 @@ function validators(tarball) {
 function smoke(tarball) {
   writeFileSync(join(consumer, "package.json"), JSON.stringify({ private: true, type: "module" }));
   const spec = mode === "--published" ? manifest.name + "@" + manifest.version : tarball;
-  npm(["install", "--ignore-scripts", "--no-audit", "--no-fund", "--registry", registry, "--prefer-online", spec], consumer);
+  npm(["install", "--ignore-scripts", "--no-audit", "--no-fund", "--registry", registry, spec], consumer);
+  if (mode === "--published") verifyInstalled(tarball);
   const name = JSON.stringify(manifest.name);
   const source = `import { greet } from ${name};\nif (greet("npm") !== "Hello, npm!") throw new Error("Invalid greeting");\n`;
   writeFileSync(join(consumer, "smoke.mjs"), source);
@@ -53,6 +54,13 @@ function smoke(tarball) {
     "--ignoreConfig", "--noEmit", "--strict", "--module", "NodeNext", "smoke.mts"
   ], { cwd: consumer, stdio: "inherit" });
   console.log("Installed JavaScript and TypeScript package smoke tests passed.");
+}
+
+// Confirm the consumer resolved the same integrity before executing published code.
+function verifyInstalled(tarball) {
+  const lock = JSON.parse(readFileSync(join(consumer, "package-lock.json"), "utf8"));
+  const installed = lock.packages["node_modules/" + manifest.name];
+  if (installed.integrity !== integrity(tarball)) throw new Error("Installed registry integrity mismatch");
 }
 
 // Persist only the validated candidate and its exact source and content identity.

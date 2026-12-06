@@ -24,7 +24,12 @@ jobs:
           persist-credentials: false
       - name: Use preinstalled Node 24
         id: node
-        run: echo "ready=$(node -p 'process.versions.node.split(".")[0] === "24"')" >> "$GITHUB_OUTPUT"
+        run: |
+          if command -v node >/dev/null && [[ "$(node -p 'process.versions.node.split(".")[0]')" == 24 ]]; then
+            echo ready=true >> "$GITHUB_OUTPUT"
+          else
+            echo ready=false >> "$GITHUB_OUTPUT"
+          fi
       - if: steps.node.outputs.ready != 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:

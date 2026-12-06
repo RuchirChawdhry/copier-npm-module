@@ -13,7 +13,7 @@ The repository already contains CI, a stage-only OIDC release workflow and a sep
 ## First publication (maintainer)
 
 - Authenticate locally using npm login with 2FA; never put credentials into the repo or agent context.
-- Download the validation-only workflow's artifact into .artifacts/release/ (package.tgz and candidate.json). Review the candidate and run task release:onboard to stage those exact bytes. npm may create a public 0.0.0-stage placeholder for a new package; a 404 is not proof of availability.
+- Download the validation-only workflow's artifact into .artifacts/release/ (package.tgz and candidate.json). Check out the recorded source commit, review the candidate and run task release:onboard to stage those exact bytes. npm may create a public 0.0.0-stage placeholder for a new package; a 404 is not proof of availability.
 - Inspect with task release:list and npm stage view STAGE_ID. Approve with task release:approve -- STAGE_ID or on npmjs.com. Reject with task release:reject -- STAGE_ID if necessary. npm requests 2FA.
 - Register trust with task release:trust when ready for the next OIDC release. It uses npm trust github with the actual manifest repository and release.yml, allowing staging only. Confirm on npmjs.com that direct publish and dist-tag permissions are disabled. A new trust must complete its first successful publication within two days; recreate expired trust if necessary.
 - After verifying OIDC works, restrict token publishing in package settings. Never use a long-lived publish token in CI.
@@ -29,7 +29,7 @@ The repository already contains CI, a stage-only OIDC release workflow and a sep
 
 Run Verify published package on main, entering the successful Release candidate run ID (and optionally enabling GitHub release creation). It downloads the original candidate, checks its identity and digest, uses the source revision from the validated workflow, and compares the published tarball byte-for-byte via SHA-512. It also installs the exact registry version, runs the JS/TS consumer checks and npm audit signatures. GitHub release creation is optional and happens only after verification. For a local candidate use task release:verify.
 
-Do not rerun staging blindly when a submission may already exist. Check npm stage list and registry metadata. Keep the candidate artifact until verification completes. If a package is not yet visible, rerun verification after approval/registry propagation. Public GitHub repositories can receive automatic npm provenance through OIDC; private repositories do not receive that provenance. A signature audit is not a claim that provenance exists.
+Do not rerun staging blindly when a submission may already exist. Check npm stage list and registry metadata. Keep the candidate artifact until verification completes. GitHub Actions artifacts are accessible to users with repository read access, so staged publishing is an approval gate, not a guarantee of candidate confidentiality. If a package is not yet visible, rerun verification after approval/registry propagation. Public GitHub repositories can receive automatic npm provenance through OIDC; private repositories do not receive that provenance. A signature audit is not a claim that provenance exists.
 
 ## Native references
 

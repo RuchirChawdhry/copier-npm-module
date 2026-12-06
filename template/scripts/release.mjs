@@ -31,7 +31,7 @@ function repository() {
 function candidate() {
   const receipt = JSON.parse(readFileSync(join(dir, "candidate.json"), "utf8"));
   const actual = "sha512-" + createHash("sha512").update(readFileSync(join(dir, "package.tgz"))).digest("base64");
-  if (receipt.name !== pkg.name || receipt.version !== pkg.version || receipt.integrity !== actual) {
+  if (receipt.name !== pkg.name || receipt.version !== pkg.version || receipt.repository !== pkg.repository.url || receipt.integrity !== actual) {
     throw new Error("Candidate identity or integrity mismatch. Run task release:prepare again.");
   }
   return receipt;
@@ -52,7 +52,9 @@ function status() {
 // Stage the exact prepared distribution from an authenticated maintainer session.
 function onboard() {
   requireNpm();
-  candidate();
+  const receipt = candidate();
+  const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  if (receipt.commit !== head) throw new Error("Check out the exact candidate commit before staging.");
   npm(["stage", "publish", join(dir, "package.tgz"), "--access", "public", "--tag", distTag(), "--ignore-scripts"]);
 }
 

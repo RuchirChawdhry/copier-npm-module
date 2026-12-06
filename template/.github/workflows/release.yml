@@ -50,10 +50,13 @@ jobs:
             if (p.version !== process.env.EXPECTED_VERSION || repo !== process.env.GITHUB_REPOSITORY || p.private) throw Error("Release identity mismatch");
           '
           test -f package-lock.json
+          test -z "$(git status --porcelain)"
       - name: Install clean dependencies (no release cache)
         run: npm ci --no-audit --no-fund
       - name: Validate and retain exact distribution
-        run: task release:prepare
+        run: |
+          task release:prepare
+          test -z "$(git status --porcelain)"
       - name: Record validated digest and channel
         id: receipt
         run: |
