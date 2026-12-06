@@ -32,5 +32,7 @@ def test_render(tmp_path, local_dev_mcp, name):
 
     for dependency in ["@changesets/cli", "lint-staged", "tinybench", "fast-check", "tsd", "pkg-size"]:
         assert dependency in package["devDependencies"]
-    for filename in ["renovate.json", ".changeset/config.json", ".lintstagedrc.json", ".githooks/pre-commit", "test-d/index.test-d.ts", "benchmarks/greet.bench.ts"]:
+    for filename in [".changeset/config.json", ".lintstagedrc.json", ".githooks/pre-commit", "test-d/index.test-d.ts", "benchmarks/greet.bench.ts"]:
         assert (dst / filename).is_file()
+
+    assert not (dst / "renovate.json").exists()

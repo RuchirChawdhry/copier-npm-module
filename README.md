@@ -44,7 +44,7 @@ CI renders both MCP variants and installs and tests generated packages. This tem
 | task changeset:status | Inspect pending changesets |
 | task changeset:version | Apply version/changelog changes and refresh the lockfile |
 
-Renovate configuration is included; enable the Renovate app or your own Renovate runner for the repository. Dependency updates are not automatically merged. All additional npm tools are development-only.
+All additional npm tools are development-only.
 
 ### Agent diagnostics and reproducibility
 

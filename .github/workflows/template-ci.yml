@@ -2,11 +2,21 @@ name: Template validation
 
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
+    branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: npm-template-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+
+env:
+  npm_config_prefer_offline: 'true'
 
 jobs:
   validate:
@@ -24,13 +34,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - uses: RuchirChawdhry/ci-workflows/actions/setup-task@e28bc1d4e4fa5a17771d6458db70f629f0722f51
         with:
           version: '3.55.0'
-      - run: python -m pip install copier==9.14.1 pytest
+      - name: Cache npm registry downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.npm/_cacache
+          key: npm-template-v1-${{ runner.os }}-${{ runner.arch }}-node24-${{ matrix.mcp }}-${{ hashFiles('template/**/package.json', 'template/**/package.json.jinja', 'template/**/package-lock.json') }}
+          restore-keys: |
+            npm-template-v1-${{ runner.os }}-${{ runner.arch }}-node24-${{ matrix.mcp }}-
+            npm-template-v1-${{ runner.os }}-${{ runner.arch }}-node24-
+      - run: python -m pip install -r tests/requirements.txt
       - run: python -m pytest -q
       - run: copier copy --defaults --vcs-ref=HEAD --data package_name=@example/template-smoke --data local_dev_mcp=${{ matrix.mcp }} . .ci-generated
       - working-directory: .ci-generated
@@ -49,8 +69,9 @@ jobs:
         run: task coverage
       - working-directory: .ci-generated
         run: task bench
-      - working-directory: .ci-generated
-        run: task size
+      - name: Measure already-built package
+        working-directory: .ci-generated
+        run: npm run size
       - working-directory: .ci-generated
         run: |
           git config user.name "Template CI"
@@ -64,6 +85,9 @@ jobs:
         run: task deps:unused
       - working-directory: .ci-generated
         run: npm run release:dry
+      - if: matrix.mcp == 'true'
+        working-directory: .ci-generated
+        run: task mcp:test
       - name: Upload structured evidence
         if: always()
         uses: RuchirChawdhry/ci-workflows/actions/upload-evidence@e28bc1d4e4fa5a17771d6458db70f629f0722f51
@@ -73,6 +97,3 @@ jobs:
             .ci-generated/.artifacts/
             .ci-generated/coverage/coverage-summary.json
           if-no-files-found: ignore
-      - if: matrix.mcp == 'true'
-        working-directory: .ci-generated
-        run: task mcp:test
