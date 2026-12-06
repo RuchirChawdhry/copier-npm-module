@@ -14,6 +14,9 @@ test("local MCP exposes working context and public API tools", async () => {
   try {
     const tools = await client.listTools();
     assert.ok(tools.tools.some((tool) => tool.name === "project_context"));
+    assert.ok(tools.tools.some((tool) => tool.name === "generate_index"));
+    const status = await client.callTool({ name: "index_status" });
+    assert.ok(!status.isError);
     const context = await client.callTool({ name: "project_context" });
     assert.ok(!context.isError);
     assert.ok(JSON.parse(context.content[0].text).package.name);

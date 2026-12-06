@@ -61,7 +61,7 @@ function sideEffect(node) {
 // Extract environment variable key names only, including bracket notation.
 function envKey(node) {
   if (!ts.isPropertyAccessExpression(node) && !ts.isElementAccessExpression(node)) return null;
-  if (node.expression.getText() !== "process.env" && node.expression.getText() !== "import.meta.env") return null;
+  if (!["process.env", "import.meta.env"].includes(node.expression.getText())) return null;
   if (ts.isPropertyAccessExpression(node)) return node.name.text;
   return ts.isStringLiteralLike(node.argumentExpression) ? node.argumentExpression.text : "<computed>";
 }

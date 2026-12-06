@@ -1,13 +1,35 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { pathToFileURL } from "node:url";
 import { join } from "node:path";
-import { generateIndex, indexStatus, getIndex, fileOutline, cleanIndex } from "./index.mjs";
-import { root } from "./source.mjs";
+import { root as originalRoot } from "./source.mjs";
+
+const root = mkdtempSync(join(tmpdir(), "dev-mcp-index-test-"));
+let api;
 
 const fixture = join(root, "src", "index-fixture");
 const tests = join(root, "tests", "index-fixture.test.ts");
 const output = join(root, "INDEX.md");
+
+// Create a disposable independent Git project; reuse installed dependencies without modifying the original.
+function setupSandbox() {
+  mkdirSync(join(root, ".dev-mcp"), { recursive: true });
+  for (const name of ["package.json", "tsconfig.json", "Taskfile.yml", "knip.json", ".oxlintrc.json"]) {
+    copyFileSync(join(originalRoot, name), join(root, name));
+  }
+  for (const name of readdirSync(join(originalRoot, ".dev-mcp")).filter((file) => file.endsWith(".mjs") || file === "Taskfile.yml")) {
+    copyFileSync(join(originalRoot, ".dev-mcp", name), join(root, ".dev-mcp", name));
+  }
+  symlinkSync(join(originalRoot, "node_modules"), join(root, "node_modules"), "junction");
+  writeFileSync(join(root, ".gitignore"), "node_modules/\n.dev-mcp/\nINDEX.md\n");
+  execFileSync("git", ["init", "-b", "main"], { cwd: root, stdio: "ignore" });
+  mkdirSync(join(root, "src"), { recursive: true });
+  mkdirSync(join(root, "tests"), { recursive: true });
+  writeFileSync(join(root, "src/index.ts"), "/** Return a greeting. */\nexport function greet(name: string) { return name; }\n");
+}
 
 // Exercise classes, types, imports, calls, errors, effects, cycles and documentation.
 function setup() {
@@ -52,6 +74,8 @@ function assertModel(model) {
   assert.ok(model.todos.some((e) => e.marker === "TODO"));
   assert.ok(model.tasks.some((e) => e.name === "build"));
   assert.ok(model.publicApi.symbols.some((e) => e.name === "greet"));
+  assert.ok(model.quality.unused.available);
+  assert.ok(model.quality.lint.available);
   assert.ok(!Object.hasOwn(model, "coverage"));
 }
 
@@ -59,7 +83,7 @@ function assertModel(model) {
 function assertDeterministic() {
   const first = readFileSync(output, "utf8");
   const json = readFileSync(join(root, ".dev-mcp/data/index.json"), "utf8");
-  generateIndex();
+  api.generateIndex();
   assert.equal(readFileSync(output, "utf8"), first);
   assert.equal(readFileSync(join(root, ".dev-mcp/data/index.json"), "utf8"), json);
   assert.ok(!first.includes("## Coverage"));
@@ -67,28 +91,28 @@ function assertDeterministic() {
 
 // Verify real source changes invalidate the generated index and queries refresh it.
 function assertFreshness() {
-  assert.equal(indexStatus().state, "current");
+  assert.equal(api.indexStatus().state, "current");
   writeFileSync(join(fixture, "b.ts"), "export const changed = 2;\n");
-  assert.equal(indexStatus().state, "stale");
-  const outline = fileOutline({ path: "src/index-fixture/b.ts" });
+  assert.equal(api.indexStatus().state, "stale");
+  const outline = api.fileOutline({ path: "src/index-fixture/b.ts" });
   assert.ok(outline.symbols.some((s) => s.name === "changed"));
-  assert.equal(indexStatus().state, "current");
+  assert.equal(api.indexStatus().state, "current");
 }
 
 // Run against a disposable generated checkout; never overwrite existing project fixtures.
-test("complete deterministic index and freshness", () => {
-  setup();
+test("complete deterministic index and freshness", async () => {
   try {
-    generateIndex();
+    setupSandbox();
+    setup();
+    api = await import(pathToFileURL(join(root, ".dev-mcp/index.mjs")).href);
+    api.generateIndex();
     const model = JSON.parse(readFileSync(join(root, ".dev-mcp/data/index.json"), "utf8"));
     assertModel(model);
     assertDeterministic();
     assertFreshness();
-    assert.equal(getIndex({ section: "symbols", limit: 1 }).records.length, 1);
+    assert.equal(api.getIndex({ section: "symbols", limit: 1 }).records.length, 1);
   } finally {
-    rmSync(fixture, { recursive: true, force: true });
-    rmSync(tests, { force: true });
-    cleanIndex();
+    rmSync(root, { recursive: true, force: true });
   }
 });
 

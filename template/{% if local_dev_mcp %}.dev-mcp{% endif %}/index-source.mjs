@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { root } from "./source.mjs";
 
 export const ts = createRequire(new URL("../package.json", import.meta.url))("typescript");
+// Read package metadata without importing the library.
 export const manifest = () => JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const excluded = /(^|\/)(node_modules|dist|coverage|\.artifacts|\.git|\.dev-mcp|build)(\/|$)/;
 const sensitive = /(^|\/)(\.env[^/]*|[^/]*(?:secret|credential|private[-_]?key)[^/]*|\.npmrc|\.netrc)(\/|$)|\.(pem|key|p12|pfx|jks)$/i;

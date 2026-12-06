@@ -10,9 +10,7 @@ export function location(node) {
     endLine: file.getLineAndCharacterOfPosition(node.getEnd()).line + 1 };
 }
 
-// Identify named declarations, including variable-assigned functions and class members.
-export function declarationKind(node) {
-  const kinds = new Map([
+const kinds = new Map([
     [ts.SyntaxKind.FunctionDeclaration, "function"], [ts.SyntaxKind.MethodDeclaration, "method"],
     [ts.SyntaxKind.Constructor, "constructor"], [ts.SyntaxKind.GetAccessor, "getter"],
     [ts.SyntaxKind.SetAccessor, "setter"], [ts.SyntaxKind.ClassDeclaration, "class"],
@@ -22,6 +20,9 @@ export function declarationKind(node) {
     [ts.SyntaxKind.VariableDeclaration, "variable"], [ts.SyntaxKind.EnumMember, "enum-member"],
     [ts.SyntaxKind.TypeParameter, "type-parameter"],
   ]);
+
+// Identify named declarations, including variable-assigned functions and class members.
+export function declarationKind(node) {
   if (ts.isVariableDeclaration(node) && node.initializer && ts.isFunctionLike(node.initializer)) return "function";
   if (ts.isVariableDeclaration(node) && (node.parent.flags & ts.NodeFlags.Const)) return "constant";
   return kinds.get(node.kind);
