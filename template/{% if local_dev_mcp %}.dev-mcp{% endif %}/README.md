@@ -1,9 +1,30 @@
 # Repository-local dev-mcp
 
-Standalone private development package; no central service, database or global installation required. The initial server exposes project_context, task_list and public_api over stdio. It has no arbitrary shell or code-writing tool. The full persistent index and compatibility contract are later milestones.
+Standalone private development package; no central service, database or global installation required. The server exposes project_context, task_list, public_api, search_code, ast_query, inspect_ast, search_symbols, find_references and dependency_status over stdio. It has no arbitrary shell or code-writing tool. Persistent indexing and full central-tool compatibility are later milestones.
 
 Run npm install in this directory, then npm test or node server.mjs. Use the root .mcp.json in compatible clients (launch relative to the repository root); for other clients configure the absolute path to server.mjs. Stdout is reserved for MCP messages.
 
 ## Removal and central migration
 
 Set local_dev_mcp to false in the Copier answers before updating from a version of the template that supports that option. Remove this entire directory, remove the mcp include and mcp:init call from the root Taskfile, and remove or replace the dev-mcp entry in .mcp.json. No library source, package.json or release configuration needs to change. The central server may require different tool schemas; verify compatibility before switching clients.
+
+## AST engines
+
+| Package | MCP tool |
+| --- | --- |
+| @ast-grep/napi and @ast-grep/cli | search_code; direct structural CLI |
+| @phenomnomnominal/tsquery | ast_query |
+| oxc-parser | inspect_ast |
+| ts-morph | search_symbols, find_references |
+| Root TypeScript compiler | public_api |
+| Root Knip | dependency_status |
+
+All new AST packages live in this private package; nothing is published. TSQuery 6.1.3 declares a TypeScript 5 peer range, so this private package uses TypeScript 5.9 while public_api loads the library's own compiler. ts-morph uses its bundled compiler. Syntax and semantic results may lag language features supported only by the newer root compiler. No global service or database is needed. Queries are read-only. Structural queries default to src, tests and benchmarks; explicit file queries are restricted to project JS/TS sources outside dependency/generated directories. Symbol search covers top-level declarations in tsconfig. Semantic offsets are zero-based UTF-16; line numbers are one-based, ast-grep ranges use its native coordinates. Results are bounded; Oxc module metadata and parser errors are returned directly.
+
+Examples:
+- search_code: {"pattern":"greet($ARG)","path":"tests/index.test.ts","limit":10}
+- ast_query: {"path":"src/index.ts","selector":"FunctionDeclaration"}
+- inspect_ast: {"path":"src/index.ts"}
+- search_symbols: {"query":"greet"}
+- find_references: {"path":"src/index.ts","offset":123} (use actual offset from search_symbols)
+- dependency_status: {}

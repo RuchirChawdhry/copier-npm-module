@@ -36,3 +36,11 @@ def test_render(tmp_path, local_dev_mcp, name):
         assert (dst / filename).is_file()
 
     assert not (dst / "renovate.json").exists()
+
+    if local_dev_mcp:
+        mcp = json.loads((dst / ".dev-mcp/package.json").read_text())
+        for dependency in ["@ast-grep/napi", "@ast-grep/cli", "@phenomnomnominal/tsquery", "oxc-parser", "ts-morph"]:
+            assert dependency in mcp["dependencies"]
+            assert dependency not in package["devDependencies"]
+        assert (dst / ".dev-mcp/syntax.mjs").is_file()
+        assert (dst / ".dev-mcp/semantic.mjs").is_file()

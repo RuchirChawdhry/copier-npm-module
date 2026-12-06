@@ -25,9 +25,9 @@
   "scripts": {
     "dev": "tsdown --watch",
     "typecheck": "node scripts/report.mjs typecheck exec --offline -- tsc --noEmit --pretty false",
-    "lint": "node scripts/report.mjs lint exec --offline -- oxlint --format json src tests scripts benchmarks test-d tsdown.config.ts vitest.config.ts{% if local_dev_mcp %} .dev-mcp/server.mjs .dev-mcp/smoke.test.mjs{% endif %}",
-    "fix": "oxlint --fix src tests scripts benchmarks test-d tsdown.config.ts vitest.config.ts{% if local_dev_mcp %} .dev-mcp/server.mjs .dev-mcp/smoke.test.mjs{% endif %}",
-    "format": "oxfmt src tests scripts benchmarks test-d tsdown.config.ts vitest.config.ts",
+    "lint": "node scripts/report.mjs lint exec --offline -- oxlint --format json src tests scripts benchmarks test-d tsdown.config.ts vitest.config.ts{% if local_dev_mcp %} .dev-mcp/*.mjs{% endif %}",
+    "fix": "oxlint --fix src tests scripts benchmarks test-d tsdown.config.ts vitest.config.ts{% if local_dev_mcp %} .dev-mcp/*.mjs{% endif %}",
+    "format": "oxfmt src tests scripts benchmarks test-d tsdown.config.ts vitest.config.ts{% if local_dev_mcp %} .dev-mcp/*.mjs{% endif %}",
     "test": "vitest run --reporter=default --reporter=json --reporter=junit --outputFile.json=.artifacts/test-results.json --outputFile.junit=.artifacts/test-results.xml",
     "test:select": "vitest run --reporter=default --reporter=json --reporter=junit --outputFile.json=.artifacts/test-select.json --outputFile.junit=.artifacts/test-select.xml",
     "test:related": "vitest related --run --reporter=default --reporter=json --reporter=junit --outputFile.json=.artifacts/test-related.json --outputFile.junit=.artifacts/test-related.xml",

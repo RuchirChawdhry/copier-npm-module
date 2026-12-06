@@ -27,3 +27,52 @@ test("local MCP exposes working context and public API tools", async () => {
     await client.close();
   }
 });
+
+// Connect to a real MCP process so every analysis engine is exercised.
+async function withClient(callback) {
+  const client = new Client({ name: "ast-smoke", version: "0.1.0" });
+  await client.connect(new StdioClientTransport({
+    command: process.execPath,
+    args: [fileURLToPath(new URL("./server.mjs", import.meta.url))],
+  }));
+  try {
+    await callback(client);
+  } finally {
+    await client.close();
+  }
+}
+
+// Decode the server's JSON content and fail if the tool returned an error.
+async function call(client, name, args = {}) {
+  const response = await client.callTool({ name, arguments: args });
+  assert.ok(!response.isError, JSON.stringify(response.content));
+  return JSON.parse(response.content[0].text);
+}
+
+// Exercise real structure, selectors and parser metadata.
+async function syntaxChecks(client) {
+  const search = await call(client, "search_code", { pattern: "greet($ARG)", path: "tests/index.test.ts" });
+  assert.ok(search.matches.length > 0);
+  const query = await call(client, "ast_query", { path: "src/index.ts", selector: "FunctionDeclaration" });
+  assert.ok(query.matches.some((node) => node.text.includes("greet")));
+  const parsed = await call(client, "inspect_ast", { path: "src/index.ts" });
+  assert.equal(parsed.errors.length, 0);
+  assert.ok(parsed.statements.some((node) => node.type === "ExportNamedDeclaration"));
+}
+
+// Resolve the actual declaration to an imported use in the test suite.
+async function semanticChecks(client) {
+  const symbols = await call(client, "search_symbols", { query: "greet" });
+  const greet = symbols.matches.find((item) => item.name === "greet" && item.file === "src/index.ts");
+  assert.ok(greet);
+  const refs = await call(client, "find_references", { path: greet.file, offset: greet.start });
+  assert.ok(refs.matches.some((item) => item.file === "tests/index.test.ts"));
+  const deps = await call(client, "dependency_status");
+  assert.equal(typeof deps.exitCode, "number");
+  assert.doesNotThrow(() => JSON.parse(deps.stdout));
+}
+
+test("AST MCP tools execute against real source", async () => {
+  await withClient(syntaxChecks);
+  await withClient(semanticChecks);
+});
