@@ -39,7 +39,7 @@ export function indexStatus() {
 }
 
 // Refresh once on demand; read-only targeted queries can reuse a current snapshot.
-function currentModel() {
+export function currentModel() {
   if (indexStatus().state !== "current") generateIndex();
   return JSON.parse(readFileSync(data, "utf8"));
 }

@@ -33,3 +33,11 @@ Use scoped queries and small limits (default 30, maximum 100). Verify returned l
 - Inspect actual signatures, call relationships, reverse references, dependency edges and test mappings before modifying APIs. Use the existing semantic MCP tools to verify important findings against source.
 - Preserve short why/purpose comments on functions. Missing comments are reported; never invent descriptions to make the index appear complete.
 - Refresh after structural changes. Never manually edit INDEX.md or index.json. Do not include coverage in these index files; coverage is a separate test artifact.
+
+## Project-local MCP workflow
+
+- Start with compact_context and list_tasks; use symbols to find declarations and their exact IDs.
+- Use call_graph, dependency_graph and reverse_dependencies to plan changes; use related_tests to select candidate tests, then run full validation before release.
+- Use code_metrics to investigate complexity; actual Oxlint diagnostics remain authoritative.
+- Inspect release_status for local release facts and registry_info for public registry metadata. Never treat artifact presence or a registry 404 as proof of release readiness or permission to publish.
+- All tools are scoped to this repository. Do not use a project discovery tool.

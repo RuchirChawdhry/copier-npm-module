@@ -9,6 +9,9 @@ import { searchCode, queryAst, inspectAst } from "./syntax.mjs";
 import { searchSymbols, findReferences } from "./semantic.mjs";
 import { dependencyStatus } from "./dependency.mjs";
 import { generateIndex, indexStatus, getIndex, fileOutline } from "./index.mjs";
+import { symbols, callGraph, dependencyGraph, reverseDependencies, relatedTests, codeMetrics } from "./index-queries.mjs";
+import { listTasks, compactContext, releaseStatus } from "./project-queries.mjs";
+import { registryInfo } from "./registry.mjs";
 
 // Use the library compiler for public API discovery; TSQuery has its own compatible compiler.
 const ts = createRequire(new URL("../package.json", import.meta.url))("typescript");
@@ -91,5 +94,65 @@ server.registerTool("file_outline", {
   description: "Return indexed declarations, imports and exports for a project-relative source path.",
   inputSchema: { path: z.string(), limit },
 }, async (args) => result(fileOutline(args)));
+
+
+const offset = z.number().int().nonnegative().default(0);
+const pagination = { limit, offset };
+const path = z.string().min(1);
+const direction = z.enum(["incoming", "outgoing", "both"]).default("both");
+const depth = z.number().int().min(1).max(10);
+const localRead = { readOnlyHint: true, openWorldHint: false };
+const indexedRead = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
+// Index queries may refresh generated artifacts, but never modify application source.
+server.registerTool("list_tasks", {
+  description: "List this project's registered Go Task commands without executing them.",
+  inputSchema: { query: z.string().optional(), ...pagination }, annotations: localRead,
+}, async (args) => result(listTasks(args)));
+
+server.registerTool("compact_context", {
+  description: "Return project identity, index counts, short public API/file/task previews and quality availability.",
+  inputSchema: { limit: z.number().int().min(1).max(20).default(8) }, annotations: indexedRead,
+}, async (args) => result(compactContext(args)));
+
+server.registerTool("symbols", {
+  description: "Query indexed symbols by optional name substring, file and declaration kind; returns IDs and signatures.",
+  inputSchema: { query: z.string().optional(), path: path.optional(), kind: z.string().optional(), ...pagination }, annotations: indexedRead,
+}, async (args) => result(symbols(args)));
+
+server.registerTool("call_graph", {
+  description: "Query static call sites, optionally by file and exact symbol ID; direction applies to symbol ID.",
+  inputSchema: { path: path.optional(), symbolId: z.string().optional(), direction, ...pagination }, annotations: indexedRead,
+}, async (args) => result(callGraph(args)));
+
+server.registerTool("dependency_graph", {
+  description: "Query module imports and re-exports; optionally include external/unresolved specifiers and filter by file/direction.",
+  inputSchema: { path: path.optional(), direction, includeExternal: z.boolean().default(true), ...pagination }, annotations: indexedRead,
+}, async (args) => result(dependencyGraph(args)));
+
+server.registerTool("reverse_dependencies", {
+  description: "Find direct or transitive dependent files by path; breadth-first, cycle-safe, bounded depth.",
+  inputSchema: { path, depth: depth.default(1), ...pagination }, annotations: indexedRead,
+}, async (args) => result(reverseDependencies(args)));
+
+server.registerTool("related_tests", {
+  description: "Find statically mapped test files for the source and its dependent files; not execution or coverage proof.",
+  inputSchema: { path, depth: depth.default(5), ...pagination }, annotations: indexedRead,
+}, async (args) => result(relatedTests(args)));
+
+server.registerTool("code_metrics", {
+  description: "Return indexed AST complexity and nesting estimates, summary and per-function records.",
+  inputSchema: { path: path.optional(), ...pagination }, annotations: indexedRead,
+}, async (args) => result(codeMetrics(args)));
+
+server.registerTool("release_status", {
+  description: "Report local package version, Git cleanliness, version tags, pending changesets and artifact presence; readiness remains unverified.",
+  annotations: localRead,
+}, async () => result(releaseStatus()));
+
+server.registerTool("registry_info", {
+  description: "Read public npm registry metadata for this repository's package only, including published local version and dist-tags.",
+  annotations: { readOnlyHint: true, openWorldHint: true },
+}, async () => result(await registryInfo()));
 
 await server.connect(new StdioServerTransport());

@@ -84,3 +84,37 @@ test("AST MCP tools execute against real source", async () => {
   await withClient(syntaxChecks);
   await withClient(semanticChecks);
 });
+
+// Exercise indexed queries through the actual stdio server, not only pure helper functions.
+async function indexedChecks(client) {
+  const context = await call(client, "compact_context", { limit: 2 });
+  assert.ok(context.counts.symbols > 0);
+  const inventory = await call(client, "symbols", { query: "greet", path: "src/index.ts" });
+  const greet = inventory.records.find((item) => item.name === "greet");
+  assert.ok(greet);
+  const calls = await call(client, "call_graph", { symbolId: greet.id, direction: "incoming" });
+  assert.ok(calls.records.some((edge) => edge.file === "tests/index.test.ts"));
+  const dependencies = await call(client, "dependency_graph", { path: "tests/index.test.ts" });
+  assert.ok(dependencies.records.some((edge) => edge.to === "src/index.ts"));
+}
+
+// Check reverse navigation, metrics and release status using real generated files.
+async function projectChecks(client) {
+  const tasks = await call(client, "list_tasks", { query: "build" });
+  assert.ok(tasks.records.some((task) => task.name === "build"));
+  const reverse = await call(client, "reverse_dependencies", { path: "src/index.ts" });
+  assert.ok(reverse.records.some((item) => item.file === "tests/index.test.ts"));
+  const tests = await call(client, "related_tests", { path: "src/index.ts" });
+  assert.ok(tests.records.some((item) => item.test === "tests/index.test.ts"));
+  const metrics = await call(client, "code_metrics", { path: "src/index.ts" });
+  assert.ok(metrics.summary.functions > 0);
+  const release = await call(client, "release_status");
+  assert.equal(release.readiness, "unverified");
+  const registry = await call(client, "registry_info");
+  assert.ok(["found", "not-found", "unavailable"].includes(registry.state));
+}
+
+test("project-local MCP queries expose index, tasks and release facts", async () => {
+  await withClient(indexedChecks);
+  await withClient(projectChecks);
+});

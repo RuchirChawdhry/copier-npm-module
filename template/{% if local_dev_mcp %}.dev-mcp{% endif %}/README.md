@@ -34,3 +34,20 @@ Examples:
 Run `task index` to generate `INDEX.md` and `.dev-mcp/data/index.json`. Use `task index:status` or the MCP `index_status` tool to check freshness; `task index:check` fails if missing, stale or invalid. `get_index` returns bounded section records and refreshes a stale snapshot; `file_outline` provides targeted navigation. `task index:clean` removes generated files.
 
 All 21 sections are present, with coverage deliberately excluded. Git-visible, non-ignored regular project files are fingerprinted, and JS/TS source is analyzed with the root TypeScript compiler. Purpose comes from actual comments. Knip and Oxlint run locally; unresolved calls, heuristic side effects, approximate metrics and unavailable quality checks are identified. Test mappings are static import/reference associations, not test coverage. The Markdown and JSON are ignored by Git and not published. No LLM or database is required. Generation is explicit, not forced on every install, commit or source edit; agents refresh on demand.
+
+## Project-local query tools
+
+| Tool | Input example | Result |
+| --- | --- | --- |
+| list_tasks | {"query":"test"} | Go Task names and descriptions; task_list remains a compatibility alias |
+| compact_context | {"limit":8} | Bounded project overview, counts and previews |
+| symbols | {"path":"src/index.ts","query":"greet"} | Indexed symbols, IDs, signatures and locations |
+| call_graph | {"symbolId":"<id from symbols>","direction":"incoming"} | Static calls with resolved identities and unresolved sites |
+| dependency_graph | {"path":"src/index.ts","direction":"both"} | Import and re-export relationships |
+| reverse_dependencies | {"path":"src/index.ts","depth":3} | Direct and transitive dependent files, shortest distance |
+| related_tests | {"path":"src/index.ts","depth":5} | Static test candidates for source and dependent files |
+| code_metrics | {"path":"src/index.ts"} | AST complexity/nesting summary and per-function metrics |
+| release_status | {} | Local version, Git state, changesets and artifact presence; no readiness claim |
+| registry_info | {} | Public npm metadata for this package only |
+
+Collection queries accept limit (1–100, default 30) and offset. Graph depths are 1–10. Index queries reuse the fingerprint-validated JSON snapshot, regenerating the generated artifacts only if stale. Call graph direction applies to a symbol ID; path filters call sites. Related tests are static candidates, not coverage or execution evidence. Metrics are AST estimates. Registry lookup is an unauthenticated, time-bounded GET to the public npm registry; 404 is not proof of name availability, and network failure is explicitly unavailable. Release status never publishes, stages, builds or claims readiness based on old artifacts. No project discovery tool is needed: this MCP serves exactly one project.
