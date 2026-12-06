@@ -9,3 +9,5 @@
 - Never skip failing tests or hide lint errors. Report actual evidence and blockers.
 - Use the separate dev-mcp when available; the package must not depend on it.
 - Never publish to npm without explicit authorization. task release is a dry run.
+- Update fast-check properties, public API type tests and benchmarks as the API evolves.
+- Record user-facing changes with Changesets. Run task changeset:version only when preparing an authorized release.

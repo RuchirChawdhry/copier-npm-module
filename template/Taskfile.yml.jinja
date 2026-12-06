@@ -13,6 +13,7 @@ tasks:
     desc: Install package development dependencies.
     cmds:
       - npm install --no-audit --no-fund
+      - task: hooks:init
 {% if local_dev_mcp %}
       - task: mcp:init
 {% endif %}
@@ -45,12 +46,14 @@ tasks:
       - npm run build
       - npm run package:check
       - npm run test:package
+      - npm run test:types
   release:
     desc: Validate a release without publishing.
     cmds:
       - task: lint
       - task: test
       - task: build
+      - npm run size
       - npm run release:dry
   clean:
     cmds: [npm run clean]
@@ -64,3 +67,29 @@ tasks:
       - npm pack
   deps:unused:
     cmds: ['npm run deps:unused']
+
+  hooks:init:
+    desc: Enable repository-local pre-commit hook.
+    cmds:
+      - git config --local core.hooksPath .githooks
+  lint:staged:
+    cmds: ['npm run lint:staged']
+  test:types:
+    cmds:
+      - npm run build
+      - npm run test:types
+  bench:
+    cmds: [npm run bench]
+  size:
+    cmds:
+      - npm run build
+      - npm run size
+  changeset:
+    cmds: [npm run changeset]
+  changeset:status:
+    cmds: ['npm run changeset:status']
+  changeset:version:
+    desc: Apply pending changesets and refresh the lockfile; never publishes.
+    cmds:
+      - npm run changeset:version
+      - npm install --package-lock-only --ignore-scripts --no-audit --no-fund

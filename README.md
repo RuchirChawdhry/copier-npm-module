@@ -30,3 +30,18 @@ uv run --no-project --with copier==9.14.1 --with pytest pytest -q
 ```
 
 CI renders both MCP variants and installs and tests generated packages. This template uses the same Copier subdirectory and answer-file conventions as copier-python-cli.
+
+### Default developer tooling
+
+| Command | Purpose |
+| --- | --- |
+| task lint:staged | Fix lint and formatting in staged JS/TS files; runs automatically on commit after task init |
+| task bench | Run Tinybench benchmarks |
+| task coverage | Generate Vitest coverage; property tests use fast-check |
+| task test:types | Build and verify public declarations with tsd |
+| task size | Measure publish size using pkg-size |
+| task changeset | Record a semver change |
+| task changeset:status | Inspect pending changesets |
+| task changeset:version | Apply version/changelog changes and refresh the lockfile |
+
+Renovate configuration is included; enable the Renovate app or your own Renovate runner for the repository. Dependency updates are not automatically merged. All additional npm tools are development-only.

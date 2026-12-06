@@ -22,10 +22,15 @@ def test_render(tmp_path, local_dev_mcp, name):
     package = json.loads((dst / "package.json").read_text())
     assert package["name"] == name
     assert "dependencies" not in package
-    assert package["files"] == ["dist", "README.md", "LICENSE"]
+    assert package["files"] == ["dist", "README.md", "LICENSE", "CHANGELOG.md"]
     assert (dst / ".copier-answers.yml").is_file()
     assert (dst / ".dev-mcp").exists() == local_dev_mcp
     assert (dst / ".mcp.json").exists() == local_dev_mcp
     tasks = (dst / "Taskfile.yml").read_text()
     assert ("task: mcp:init" in tasks) == local_dev_mcp
     assert not (dst / "server.mjs").exists()
+
+    for dependency in ["@changesets/cli", "lint-staged", "tinybench", "fast-check", "tsd", "pkg-size"]:
+        assert dependency in package["devDependencies"]
+    for filename in ["renovate.json", ".changeset/config.json", ".lintstagedrc.json", ".githooks/pre-commit", "test-d/index.test-d.ts", "benchmarks/greet.bench.ts"]:
+        assert (dst / filename).is_file()
