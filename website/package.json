@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/llms.mjs && astro build",
+    "build": "node scripts/llms.mjs && astro build && node scripts/sitemap.mjs",
     "preview": "astro preview"
   },
   "dependencies": {

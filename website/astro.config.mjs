@@ -15,6 +15,7 @@ export default defineConfig({
       title: 'copier-npm-module',
       description: 'Agent-first Copier template for TypeScript npm libraries.',
       logo: { src: './src/assets/replicator-paradox.png', alt: 'Replicator Paradox emblem' },
+      head: [{ tag: 'link', attrs: { rel: 'sitemap', href: base + '/sitemap.xml' } }],
       favicon: '/replicator-paradox.png',
       plugins: [
         starlightThemeNova({

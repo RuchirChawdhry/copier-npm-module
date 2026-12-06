@@ -10,7 +10,7 @@ npm run build
 npm run preview
 ```
 
-Commit package-lock.json after the first successful dependency resolution. The website build creates llms.txt and llms-full.txt automatically from the documentation pages. Starlight provides the sitemap and search.
+Commit package-lock.json after the first successful dependency resolution. The website build creates llms.txt and llms-full.txt automatically from the documentation pages. Starlight provides search and discovers sitemap URLs. The build publishes a single sitemap.xml, preserving Astro's generated URL set. If the site grows enough to require multiple sitemap chunks, the build fails rather than dropping URLs.
 
 ## GitHub Pages
 
