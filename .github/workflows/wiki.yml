@@ -1,0 +1,49 @@
+name: Publish GitHub Wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wiki/**'
+      - '.github/workflows/wiki.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Publish Markdown to native GitHub Wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+          export GIT_TERMINAL_PROMPT=0
+          if ! git clone "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$RUNNER_TEMP/wiki"; then
+            echo "::error::Cannot clone native wiki. Check permissions and initialize the first Home page in the repository Wiki tab if it does not exist."
+            exit 1
+          fi
+          cp wiki/*.md "$RUNNER_TEMP/wiki/"
+          git -C "$RUNNER_TEMP/wiki" add -- '*.md'
+          if git -C "$RUNNER_TEMP/wiki" diff --cached --quiet; then
+            echo "Wiki already up to date."
+            exit 0
+          fi
+          git -C "$RUNNER_TEMP/wiki" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "docs: sync wiki from ${GITHUB_SHA:0:7}"
+          git -C "$RUNNER_TEMP/wiki" push origin HEAD

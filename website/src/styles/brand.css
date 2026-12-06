@@ -1,0 +1,11 @@
+/* Echo the vermilion and ivory emblem without replacing Nova's layout. */
+:root {
+  --sl-color-accent-low: #45221d;
+  --sl-color-accent: #fa654f;
+  --sl-color-accent-high: #ffe4d8;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #ffe8de;
+  --sl-color-accent: #b52b1b;
+  --sl-color-accent-high: #711c12;
+}
