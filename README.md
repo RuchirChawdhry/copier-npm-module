@@ -54,3 +54,7 @@ All additional npm tools are development-only.
 - `task deps:check`, `task deps:unused` and `task deps:outdated` use npm and Knip. Outdated checks require registry access. Public entrypoint exports are intentionally exempt from unused-export findings; dynamic package validator invocations are explicitly declared in knip.json.
 - Native Vitest JSON/JUnit reports, lint and typecheck diagnostics, dependency reports and coverage summaries are available under `.artifacts/` and `coverage/`. Selected runs have independent report paths. Command exit codes are preserved.
 - To update a committed generated repository, use `copier update` from its root. Review conflicts and dependency-manifest changes, then refresh lockfiles if needed. Do not delete lockfiles to bypass a failed frozen install.
+
+### AST and code intelligence
+
+The default local dev-mcp includes ast-grep, TSQuery, Oxc Parser and ts-morph, with read-only structural search, selector queries, syntax and module metadata, symbol lookup and semantic references. The TypeScript compiler exposes public exports and the root Knip tool reports dependency issues. See AGENTS.md and .dev-mcp/README.md (when enabled) for examples. No AST engine is a library runtime dependency.

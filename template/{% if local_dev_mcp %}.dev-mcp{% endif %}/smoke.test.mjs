@@ -53,6 +53,11 @@ async function call(client, name, args = {}) {
 async function syntaxChecks(client) {
   const search = await call(client, "search_code", { pattern: "greet($ARG)", path: "tests/index.test.ts" });
   assert.ok(search.matches.length > 0);
+  const projectSearch = await call(client, "search_code", { pattern: "greet($ARG)", limit: 1 });
+  assert.equal(projectSearch.matches.length, 1);
+  assert.ok(projectSearch.truncated);
+  const rejected = await client.callTool({ name: "inspect_ast", arguments: { path: ".dev-mcp/server.mjs" } });
+  assert.ok(rejected.isError);
   const query = await call(client, "ast_query", { path: "src/index.ts", selector: "FunctionDeclaration" });
   assert.ok(query.matches.some((node) => node.text.includes("greet")));
   const parsed = await call(client, "inspect_ast", { path: "src/index.ts" });

@@ -48,5 +48,9 @@ All additional npm tools are development-only.
 {% if local_dev_mcp %}
 ## Local dev-mcp
 
+### AST and code intelligence
+
+The default local dev-mcp includes ast-grep, TSQuery, Oxc Parser and ts-morph, with read-only structural search, selector queries, syntax and module metadata, symbol lookup and semantic references. The TypeScript compiler exposes public exports and the root Knip tool reports dependency issues. See AGENTS.md and .dev-mcp/README.md (when enabled) for examples. No AST engine is a library runtime dependency.
+
 Installed by `task init`, or independently via `task mcp:init`. Configure your MCP client from the repository root using the generated .mcp.json. See .dev-mcp/README.md for standalone operation and removal.
 {% endif %}

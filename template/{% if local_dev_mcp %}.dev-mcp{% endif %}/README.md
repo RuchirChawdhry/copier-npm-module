@@ -6,7 +6,7 @@ Run npm install in this directory, then npm test or node server.mjs. Use the roo
 
 ## Removal and central migration
 
-Set local_dev_mcp to false in the Copier answers before updating from a version of the template that supports that option. Remove this entire directory, remove the mcp include and mcp:init call from the root Taskfile, and remove or replace the dev-mcp entry in .mcp.json. No library source, package.json or release configuration needs to change. The central server may require different tool schemas; verify compatibility before switching clients.
+Set local_dev_mcp to false in the Copier answers before updating from a version of the template that supports that option. Remove this entire directory, remove the mcp include and mcp:init call from the root Taskfile, and remove or replace the dev-mcp entry in .mcp.json. No library source, runtime dependencies or release configuration needs to change. Remove the optional MCP lint/format paths from root package scripts and the mcp:lock include if migrating manually; Copier regenerates these when local_dev_mcp is false. The central server may require different tool schemas; verify compatibility before switching clients.
 
 ## AST engines
 

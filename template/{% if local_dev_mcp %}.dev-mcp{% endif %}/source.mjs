@@ -32,7 +32,8 @@ export function readSource(path) {
 // Enumerate only the conventional library/test/benchmark trees when no file is selected.
 export function sourceFiles(path) {
   if (path) return [sourcePath(path)];
-  return globSync("{src,tests,benchmarks}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", { cwd: root })
+  return globSync(["src/**/*", "tests/**/*", "benchmarks/**/*"], { cwd: root })
+    .filter((file) => sourceExtension.test(file))
     .map(sourcePath);
 }
 

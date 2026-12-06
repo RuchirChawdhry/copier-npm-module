@@ -23,16 +23,24 @@ function declarations(file) {
   ];
 }
 
-// Search declared symbols across project files by case-insensitive name substring.
+// Keep symbol discovery separate from file traversal to satisfy complexity limits.
+function namedMatches(file, query) {
+  return declarations(file)
+    .filter((node) => node.getName()?.toLowerCase().includes(query.toLowerCase()))
+    .map((node) => ({ name: node.getName(), kind: node.getKindName(), ...location(node.getNameNode()) }));
+}
+
+// Restrict semantic search to project source files.
+function isProjectFile(file) {
+  return !file.isDeclarationFile() && !file.isInNodeModules() && !file.isFromExternalLibrary();
+}
+
+// Search declared symbols by case-insensitive name substring with bounded results.
 export function searchSymbols({ query, limit }) {
   const matches = [];
-  for (const file of project().getSourceFiles()) {
-    if (file.isDeclarationFile() || file.isInNodeModules() || file.isFromExternalLibrary()) continue;
-    for (const node of declarations(file)) {
-      const name = node.getName();
-      if (!name?.toLowerCase().includes(query.toLowerCase())) continue;
-      matches.push({ name, kind: node.getKindName(), ...location(node.getNameNode()) });
-    }
+  for (const file of project().getSourceFiles().filter(isProjectFile)) {
+    matches.push(...namedMatches(file, query).slice(0, limit + 1 - matches.length));
+    if (matches.length > limit) break;
   }
   return { engine: "ts-morph", matches: matches.slice(0, limit), truncated: matches.length > limit };
 }

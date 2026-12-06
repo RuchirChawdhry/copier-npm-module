@@ -11,5 +11,6 @@ export function dependencyStatus() {
   const child = spawnSync(process.execPath, [join(dir, bin), "--reporter", "json"], {
     cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
   });
+  if (child.error) throw child.error;
   return { engine: "knip", exitCode: child.status, stdout: child.stdout, stderr: child.stderr };
 }
