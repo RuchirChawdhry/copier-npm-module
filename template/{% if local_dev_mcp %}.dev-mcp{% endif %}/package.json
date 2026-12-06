@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test smoke.test.mjs index.test.mjs"
+    "test": "node --test smoke.test.mjs index.test.mjs queries.test.mjs"
   },
   "dependencies": {
     "@ast-grep/cli": "^0.41.1",
