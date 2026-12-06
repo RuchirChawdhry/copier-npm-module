@@ -1,0 +1,66 @@
+version: '3'
+
+{% if local_dev_mcp %}
+includes:
+  mcp:
+    taskfile: ./.dev-mcp/Taskfile.yml
+    dir: ./.dev-mcp
+    optional: true
+{% endif %}
+
+tasks:
+  init:
+    desc: Install package development dependencies.
+    cmds:
+      - npm install --no-audit --no-fund
+{% if local_dev_mcp %}
+      - task: mcp:init
+{% endif %}
+  doctor:
+    cmds:
+      - node --version
+      - npm --version
+      - git --version
+      - task --version
+  status:
+    cmds:
+      - git status --short
+      - npm pkg get name version engines
+  lint:
+    cmds:
+      - npm run lint
+      - npm run typecheck
+  fix:
+    cmds: [npm run fix]
+  format:
+    cmds: [npm run format]
+  test:
+    cmds: [npm test]
+  test:failed:
+    cmds: ['npm run test:failed']
+  test:changed:
+    cmds: ['npm run test:changed']
+  build:
+    cmds:
+      - npm run build
+      - npm run package:check
+      - npm run test:package
+  release:
+    desc: Validate a release without publishing.
+    cmds:
+      - task: lint
+      - task: test
+      - task: build
+      - npm run release:dry
+  clean:
+    cmds: [npm run clean]
+  dev:
+    cmds: [npm run dev]
+  coverage:
+    cmds: [npm run coverage]
+  pack:
+    cmds:
+      - task: build
+      - npm pack
+  deps:unused:
+    cmds: ['npm run deps:unused']

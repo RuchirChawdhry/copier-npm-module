@@ -1,0 +1,10 @@
+version: '3'
+
+tasks:
+  init:
+    cmds: [npm install --no-audit --no-fund]
+  serve:
+    silent: true
+    cmds: [node server.mjs]
+  test:
+    cmds: [npm test]
