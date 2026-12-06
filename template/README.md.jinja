@@ -33,10 +33,30 @@ Node.js 24, npm, Git and Go Task are required. Run `task init`, `task lint`, `ta
 | task changeset:status | Inspect pending changesets |
 | task changeset:version | Apply version/changelog changes and refresh the lockfile |
 
-Renovate configuration is included; enable the Renovate app or your own Renovate runner for the repository. Dependency updates are not automatically merged. All additional npm tools are development-only.
+All additional npm tools are development-only.
+
+
+### Agent diagnostics and reproducibility
+
+- `task init` bootstraps missing lockfiles; subsequent runs use frozen `npm ci` for each independent package. Commit both lockfiles. `task deps:lock` explicitly refreshes locks after intentional manifest edits. Fresh scaffolds still resolve dependencies on their first install.
+- `task doctor` and `task status` emit JSON (also stored in `.artifacts/`); doctor returns nonzero on detected setup problems. They do not query the registry or certify that previous results match current sources.
+- `task test:failed` uses Vitest's failure cache, `task test:changed -- HEAD~1` uses Git changes, `task test:related -- src/index.ts` follows imports, `task test:select -- index` filters test names/files, and `task test:since` uses Vitest's last-run tracking. Empty failed/changed selections are allowed; run the full suite for release.
+- `task deps:check`, `task deps:unused` and `task deps:outdated` use npm and Knip. Outdated checks require registry access. Public entrypoint exports are intentionally exempt from unused-export findings; dynamic package validator invocations are explicitly declared in knip.json.
+- Native Vitest JSON/JUnit reports, lint and typecheck diagnostics, dependency reports and coverage summaries are available under `.artifacts/` and `coverage/`. Selected runs have independent report paths. Command exit codes are preserved.
+- To update a committed generated repository, use `copier update` from its root. Review conflicts and dependency-manifest changes, then refresh lockfiles if needed. Do not delete lockfiles to bypass a failed frozen install.
 
 {% if local_dev_mcp %}
 ## Local dev-mcp
 
+### AST and code intelligence
+
+The default local dev-mcp includes ast-grep, TSQuery, Oxc Parser and ts-morph, with read-only structural search, selector queries, syntax and module metadata, symbol lookup and semantic references. The TypeScript compiler exposes public exports and the root Knip tool reports dependency issues. See AGENTS.md and .dev-mcp/README.md (when enabled) for examples. No AST engine is a library runtime dependency.
+
 Installed by `task init`, or independently via `task mcp:init`. Configure your MCP client from the repository root using the generated .mcp.json. See .dev-mcp/README.md for standalone operation and removal.
 {% endif %}
+
+## Codebase index
+
+With local dev-mcp enabled, run `task index` to generate `INDEX.md` and `.dev-mcp/data/index.json`. Use `task index:status` or the MCP `index_status` tool to check freshness; `task index:check` fails if missing, stale or invalid. `get_index` returns bounded section records and refreshes a stale snapshot; `file_outline` provides targeted navigation. `task index:clean` removes generated files.
+
+All approved sections are present, with coverage deliberately excluded. Git-visible, non-ignored regular project files are fingerprinted, and JS/TS source is analyzed with the root TypeScript compiler. Purpose comes from actual comments. Knip and Oxlint run locally; unresolved calls, heuristic side effects, approximate metrics and unavailable quality checks are identified. Test mappings are static import/reference associations, not test coverage. The Markdown and JSON are ignored by Git and not published. No LLM or database is required. Generation is explicit, not forced on every install, commit or source edit; agents refresh on demand.

@@ -1,8 +1,39 @@
 {
   "rules": {
-    "complexity": ["error", { "max": 6 }],
-    "max-depth": ["error", { "max": 2 }],
-    "max-params": ["error", { "max": 5 }],
-    "no-unused-vars": "error"
+    "complexity": [
+      "error",
+      {
+        "max": 6
+      }
+    ],
+    "max-depth": [
+      "error",
+      {
+        "max": 2
+      }
+    ],
+    "max-params": [
+      "error",
+      {
+        "max": 5
+      }
+    ],
+    "no-unused-vars": "error",
+    "max-statements": [
+      "error",
+      {
+        "max": 30
+      }
+    ],
+    "max-nested-callbacks": [
+      "error",
+      {
+        "max": 2
+      }
+    ],
+    "no-else-return": "error",
+    "no-useless-return": "error",
+    "typescript/no-explicit-any": "error",
+    "no-empty": "error"
   }
 }

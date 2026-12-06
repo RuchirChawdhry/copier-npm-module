@@ -38,4 +38,4 @@ local_dev_mcp:
 
 _message_after_copy: |
   Run git init -b main (if necessary), then task init, task test and task build.
-  Commit the generated lockfiles. Publishing is not automatic.
+  Commit the generated lockfiles; subsequent task init runs use npm ci. Publishing is not automatic.

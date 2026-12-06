@@ -1,65 +1,255 @@
 name: Template validation
 
 on:
-  push:
   pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: npm-template-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
+
+env:
+  npm_config_prefer_offline: 'true'
+  npm_config_audit: 'false'
+  npm_config_fund: 'false'
+  UV_PYTHON_DOWNLOADS: never
+
 jobs:
   validate:
-    strategy:
-      fail-fast: false
-      matrix:
-        mcp: ['true', 'false']
+    name: Template validation
     runs-on: ubuntu-slim
-    timeout-minutes: 20
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - uses: actions/setup-node@v4
+
+      # Keep the required check present even on documentation-only changes.
+      - name: Select validation scope
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: |
+          full=true
+          if [[ "$EVENT" != workflow_dispatch && "$REF" != refs/tags/* && -n "$BASE" ]] &&
+             git cat-file -e "$BASE^{commit}" 2>/dev/null &&
+             git diff --quiet "$BASE" HEAD -- . ':(exclude)README.md' ':(exclude)ROADMAP.md' ':(exclude)docs/**' ':(exclude)assets/**'; then
+            full=false
+            echo 'Documentation-only change: runtime validation not required.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+
+      - name: Use runner-provided Node when compatible
+        id: preinstalled
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        run: |
+          if command -v node >/dev/null && command -v npm >/dev/null &&
+             [[ "$(node -p 'process.versions.node.split(".")[0]')" == 24 ]]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node only when needed
+        if: ${{ steps.scope.outputs.full == 'true' && steps.preinstalled.outputs.ready != 'true' }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
-      - uses: RuchirChawdhry/ci-workflows/actions/setup-task@e28bc1d4e4fa5a17771d6458db70f629f0722f51
+          package-manager-cache: false
+
+      - name: Record runtime and cache directory
+        id: runtime
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        run: |
+          node --version
+          npm --version
+          python3 --version
+          test "$(node -p 'process.versions.node.split(".")[0]')" = 24
+          echo "node=$(node -p process.version)" >> "$GITHUB_OUTPUT"
+          echo "npm=$(npm --version)" >> "$GITHUB_OUTPUT"
+          echo "npm-cache=$(npm config get cache)/_cacache" >> "$GITHUB_OUTPUT"
+
+      - name: Set up uv with dependency caching
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          enable-cache: true
+          cache-dependency-glob: tests/requirements.txt
+
+      - name: Install Copier and test dependencies
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        run: |
+          uv venv --python /usr/bin/python3 "$RUNNER_TEMP/copier-venv"
+          uv pip install --python "$RUNNER_TEMP/copier-venv/bin/python" -r tests/requirements.txt
+          echo "$RUNNER_TEMP/copier-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Test generation and versioned updates once
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        run: python -m pytest -q tests
+
+      - name: Render default and MCP-free variants
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        run: |
+          copier copy --defaults --vcs-ref=HEAD --data package_name=@example/template-smoke . .ci-generated
+          copier copy --defaults --vcs-ref=HEAD --data package_name=@example/template-smoke --data local_dev_mcp=false . .ci-no-mcp
+
+      - name: Set up Go Task
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        uses: RuchirChawdhry/ci-workflows/actions/setup-task@e28bc1d4e4fa5a17771d6458db70f629f0722f51
         with:
           version: '3.55.0'
-      - run: python -m pip install copier==9.14.1 pytest
-      - run: python -m pytest -q
-      - run: copier copy --defaults --vcs-ref=HEAD --data package_name=@example/template-smoke --data local_dev_mcp=${{ matrix.mcp }} . .ci-generated
-      - working-directory: .ci-generated
-        run: git init -b main
-      - working-directory: .ci-generated
-        run: task init
-      - working-directory: .ci-generated
-        run: task doctor
-      - working-directory: .ci-generated
+          cache: 'true'
+
+      - name: Restore npm download cache
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        id: npm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.runtime.outputs.npm-cache }}
+          key: npm-downloads-v2-npm-template-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.node }}-${{ steps.runtime.outputs.npm }}-${{ hashFiles('.ci-generated/package.json', '.ci-generated/.dev-mcp/package.json', '.ci-generated/.npmrc', '.ci-generated/.dev-mcp/.npmrc', 'template/**/package-lock.json') }}
+          restore-keys: |
+            npm-downloads-v2-npm-template-${{ runner.os }}-${{ runner.arch }}-
+            npm-template-v1-${{ runner.os }}-${{ runner.arch }}-node24-true-
+            npm-template-v1-${{ runner.os }}-${{ runner.arch }}-node24-
+
+      # Only exact manifest/runtime matches may restore generated lockfiles.
+      # Manual and tag runs exercise first-install resolution without cached locks.
+      - name: Restore exact generated lockfile snapshot
+        if: ${{ steps.scope.outputs.full == 'true' && github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/') }}
+        id: locks
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .ci-generated/package-lock.json
+            .ci-generated/.dev-mcp/package-lock.json
+          key: npm-locks-v1-npm-template-${{ runner.os }}-${{ runner.arch }}-${{ steps.runtime.outputs.node }}-${{ steps.runtime.outputs.npm }}-${{ hashFiles('.ci-generated/package.json', '.ci-generated/.dev-mcp/package.json', '.ci-generated/.npmrc', '.ci-generated/.dev-mcp/.npmrc', 'template/**/package-lock.json') }}
+
+      - name: Initialize default project and verify frozen install
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-generated
+        run: |
+          git init -b main
+          if [[ -f package-lock.json && -f .dev-mcp/package-lock.json ]]; then
+            sha256sum package-lock.json .dev-mcp/package-lock.json > "$RUNNER_TEMP/npm-locks.sha256"
+            task init
+            sha256sum --check "$RUNNER_TEMP/npm-locks.sha256"
+          else
+            task init
+            sha256sum package-lock.json .dev-mcp/package-lock.json > "$RUNNER_TEMP/npm-locks.sha256"
+            task init
+            sha256sum --check "$RUNNER_TEMP/npm-locks.sha256"
+          fi
+
+      - name: Save npm downloads after successful installation
+        if: ${{ steps.scope.outputs.full == 'true' && steps.npm-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.runtime.outputs.npm-cache }}
+          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
+
+      - name: Save generated lockfiles
+        if: ${{ steps.scope.outputs.full == 'true' && steps.locks.outputs.cache-hit != 'true' && github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .ci-generated/package-lock.json
+            .ci-generated/.dev-mcp/package-lock.json
+          key: ${{ steps.locks.outputs.cache-primary-key }}
+
+      - name: Lint and typecheck
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-generated
         run: task lint
-      - working-directory: .ci-generated
-        run: task test
-      - working-directory: .ci-generated
-        run: task build
-      - working-directory: .ci-generated
+
+      - name: Unit and property tests with coverage
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-generated
         run: task coverage
-      - working-directory: .ci-generated
-        run: task bench
-      - working-directory: .ci-generated
-        run: task size
-      - working-directory: .ci-generated
+
+      - name: Build, validate tarball and test public declarations
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-generated
+        run: task build
+
+      - name: Benchmark and measure distribution
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-generated
+        run: |
+          task bench
+          npm run size
+
+      - name: Verify pre-commit hook and Changesets
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-generated
         run: |
           git config user.name "Template CI"
           git config user.email "ci@example.invalid"
-          git add src tests
+          git add .
           git commit -m "test: verify generated pre-commit hook"
           npm run changeset:status -- --since=HEAD
-      - working-directory: .ci-generated
-        run: npm run release:dry
-      - if: matrix.mcp == 'true'
+
+      - name: Verify diagnostics and selective tests
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        run: python tests/check_runtime.py .ci-generated --frozen-install-verified
+
+      - name: Dependency analysis and publish dry run
+        if: ${{ steps.scope.outputs.full == 'true' }}
         working-directory: .ci-generated
-        run: task mcp:test
+        run: |
+          task deps:unused
+          npm run release:dry
+
+      - name: Exercise actual MCP tools
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-generated
+        run: |
+          task mcp:test
+          task index
+          task index:check
+
+      - name: Smoke test independently installed MCP-free variant
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        working-directory: .ci-no-mcp
+        run: |
+          git init -b main
+          cp ../.ci-generated/package-lock.json .
+          task init
+          task doctor
+          task lint
+          task test
+          npm run build
+          npm run test:package
+
+      - name: Full MCP-free release checks
+        if: ${{ steps.scope.outputs.full == 'true' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')) }}
+        working-directory: .ci-no-mcp
+        run: task release
+
+      - name: Upload structured evidence and generated lockfiles
+        if: ${{ always() && steps.scope.outputs.full == 'true' }}
+        uses: RuchirChawdhry/ci-workflows/actions/upload-evidence@e28bc1d4e4fa5a17771d6458db70f629f0722f51
+        with:
+          name: npm-template-validation
+          path: |
+            .ci-generated/.artifacts/
+            .ci-generated/INDEX.md
+            .ci-generated/.dev-mcp/data/index.json
+            .ci-generated/coverage/coverage-summary.json
+            .ci-generated/package-lock.json
+            .ci-generated/.dev-mcp/package-lock.json
+            .ci-no-mcp/.artifacts/
+          if-no-files-found: ignore

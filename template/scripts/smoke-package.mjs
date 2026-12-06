@@ -22,11 +22,12 @@ try {
   const forbidden = packed.files.filter(({ path }) => !/^(dist\/|package\.json$|README\.md$|LICENSE$|CHANGELOG\.md$)/.test(path));
   if (forbidden.length) throw new Error(`Unexpected package files: ${JSON.stringify(forbidden)}`);
 
-  if (process.argv.includes("--check-only")) {
+  if (process.argv.includes("--check-only") || process.argv.includes("--check-and-test")) {
     // Both tools support a prepacked tarball; avoid their internal npm subprocesses.
     console.log(npm(["exec", "--offline", "--", "publint", "--strict", tarball]));
     console.log(npm(["exec", "--offline", "--", "attw", "--profile", "esm-only", tarball]));
-  } else {
+  }
+  if (!process.argv.includes("--check-only")) {
     writeFileSync(join(consumer, "package.json"), JSON.stringify({ private: true, type: "module" }));
     npm(["install", "--ignore-scripts", "--no-audit", "--no-fund", tarball], consumer);
 

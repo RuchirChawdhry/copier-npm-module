@@ -11,3 +11,25 @@
 - Never publish to npm without explicit authorization. task release is a dry run.
 - Update fast-check properties, public API type tests and benchmarks as the API evolves.
 - Record user-facing changes with Changesets. Run task changeset:version only when preparing an authorized release.
+- Commit lockfiles and use task init for frozen reinstalls; refresh with task deps:lock only after intentional manifest changes.
+- Inspect .artifacts JSON diagnostics before parsing CI logs. Use selective tests during development but full tests before a release.
+
+## AST-first development
+
+When the repository-local dev-mcp is enabled, use its code intelligence before broad text scans or edits:
+- `search_code` (ast-grep): structural patterns such as `greet($ARG)`; use for call sites and repeated code shapes.
+- `ast_query` (TSQuery): selectors such as `FunctionDeclaration` or `CallExpression > Identifier`; inspect syntax and control flow.
+- `inspect_ast` (Oxc Parser): syntax diagnostics, import/export metadata and top-level statements.
+- `search_symbols` and `find_references` (ts-morph): discover declarations and resolve real references before renaming or changing signatures. Pass the returned file and UTF-16 start offset to find_references.
+- `public_api` (TypeScript compiler): verify exports before changing the package surface.
+- `dependency_status` (Knip): detect unused internal exports, files and dependencies; public exports are not unused just because no local caller exists.
+
+Use scoped queries and small limits (default 30, maximum 100). Verify returned locations against current source; these tools are read-only and on-demand, not a persistent index. For direct structural searches use `cd .dev-mcp` then `npm exec --offline -- ast-grep run -p 'greet($ARG)' -l ts ../src ../tests`. If the local MCP is disabled or replaced, use the available central equivalents or ordinary source inspection. Never add AST tooling to library runtime dependencies.
+
+## Codebase navigation
+
+- When local dev-mcp is enabled, run `task index:status` first; generate with `task index` or `generate_index` if missing or stale.
+- Read INDEX.md for the overall structure. Use `get_index` with a section and limit/offset or `file_outline` for targeted information instead of repeatedly scanning all files.
+- Inspect actual signatures, call relationships, reverse references, dependency edges and test mappings before modifying APIs. Use the existing semantic MCP tools to verify important findings against source.
+- Preserve short why/purpose comments on functions. Missing comments are reported; never invent descriptions to make the index appear complete.
+- Refresh after structural changes. Never manually edit INDEX.md or index.json. Do not include coverage in these index files; coverage is a separate test artifact.

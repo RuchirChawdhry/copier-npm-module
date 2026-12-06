@@ -5,3 +5,4 @@ coverage/
 *.tgz
 *.tsbuildinfo
 .dev-mcp/data/
+INDEX.md

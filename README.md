@@ -50,4 +50,17 @@ CI renders both MCP variants and installs and tests generated packages. This tem
 | task changeset:status | Inspect pending changesets |
 | task changeset:version | Apply version/changelog changes and refresh the lockfile |
 
-Renovate configuration is included; enable the Renovate app or your own Renovate runner for the repository. Dependency updates are not automatically merged. All additional npm tools are development-only.
+All additional npm tools are development-only.
+
+### Agent diagnostics and reproducibility
+
+- `task init` bootstraps missing lockfiles; subsequent runs use frozen `npm ci` for each independent package. Commit both lockfiles. `task deps:lock` explicitly refreshes locks after intentional manifest edits. Fresh scaffolds still resolve dependencies on their first install.
+- `task doctor` and `task status` emit JSON (also stored in `.artifacts/`); doctor returns nonzero on detected setup problems. They do not query the registry or certify that previous results match current sources.
+- `task test:failed` uses Vitest's failure cache, `task test:changed -- HEAD~1` uses Git changes, `task test:related -- src/index.ts` follows imports, `task test:select -- index` filters test names/files, and `task test:since` uses Vitest's last-run tracking. Empty failed/changed selections are allowed; run the full suite for release.
+- `task deps:check`, `task deps:unused` and `task deps:outdated` use npm and Knip. Outdated checks require registry access. Public entrypoint exports are intentionally exempt from unused-export findings; dynamic package validator invocations are explicitly declared in knip.json.
+- Native Vitest JSON/JUnit reports, lint and typecheck diagnostics, dependency reports and coverage summaries are available under `.artifacts/` and `coverage/`. Selected runs have independent report paths. Command exit codes are preserved.
+- To update a committed generated repository, use `copier update` from its root. Review conflicts and dependency-manifest changes, then refresh lockfiles if needed. Do not delete lockfiles to bypass a failed frozen install.
+
+### AST and code intelligence
+
+The default local dev-mcp includes ast-grep, TSQuery, Oxc Parser and ts-morph, with read-only structural search, selector queries, syntax and module metadata, symbol lookup and semantic references. The TypeScript compiler exposes public exports and the root Knip tool reports dependency issues. See AGENTS.md and .dev-mcp/README.md (when enabled) for examples. No AST engine is a library runtime dependency.
