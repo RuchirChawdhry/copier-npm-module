@@ -1,0 +1,54 @@
+---
+title: copier-npm-module
+description: Create, validate and prepare TypeScript npm libraries for release.
+template: splash
+hero:
+  title: Build the module. Skip the boilerplate.
+  tagline: An agent-first Copier template for TypeScript npm libraries. Start with a complete development toolchain, a clear agent contract and a tested-package workflow.
+  image:
+    file: ../../assets/replicator-paradox.png
+    alt: Replicator Paradox — three interlocking modules in red, ivory and charcoal
+  actions:
+    - text: Get started
+      link: /copier-npm-module/guide/quick-start/
+      icon: right-arrow
+    - text: View on GitHub
+      link: https://github.com/RuchirChawdhry/copier-npm-module
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## From idea to library
+
+```sh
+copier copy gh:RuchirChawdhry/copier-npm-module my-library
+cd my-library
+git init -b main
+task init
+task release
+```
+
+Release is a validation dry run, not an automatic npm publication.
+
+<CardGrid>
+  <Card title="A complete foundation">
+    Node.js 24, TypeScript, tsdown and ESM exports, with no initial runtime dependencies.
+  </Card>
+  <Card title="Validate the actual package">
+    Vitest, type assertions, package linting and installed-tarball smoke tests.
+  </Card>
+  <Card title="Designed for agents">
+    A development contract, predictable Go Task commands and an optional local MCP server.
+  </Card>
+  <Card title="Release with confidence">
+    Changesets, package size inspection and dry-run publication.
+  </Card>
+</CardGrid>
+
+## Explore the template
+
+- [Configuration](/copier-npm-module/guide/configuration/): generate a scoped package or omit MCP.
+- [Task reference](/copier-npm-module/reference/tasks/): discover the development commands.
+- [Roadmap](/copier-npm-module/roadmap/): distinguish the current foundation from planned work.

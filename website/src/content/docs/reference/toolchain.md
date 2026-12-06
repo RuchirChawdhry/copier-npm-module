@@ -1,0 +1,25 @@
+---
+title: Toolchain
+description: Default development dependencies and their roles.
+---
+
+| Tool | Role |
+| --- | --- |
+| Node.js 24 / npm | Runtime and package management |
+| TypeScript | Type safety |
+| tsdown | ESM bundling and declarations |
+| Oxlint / Oxfmt | Linting and formatting |
+| Vitest / coverage-v8 | Tests and coverage |
+| fast-check | Property-based testing |
+| publint / ATTW | Package and declaration validation |
+| tsd | Public type assertions |
+| Knip | Unused dependency and export detection |
+| Changesets | Version and changelog management |
+| Go Task | Standard development command interface |
+| lint-staged | Staged-file validation |
+| Tinybench | Benchmarks |
+| pkg-size | Package size analysis |
+| Renovate | Dependency update configuration |
+| Local dev-mcp | Optional agent-facing development tools |
+
+The generated package begins without runtime dependencies. Renovate requires bot installation separately; updates are not automatically merged.
