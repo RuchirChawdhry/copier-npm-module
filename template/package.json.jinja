@@ -1,0 +1,54 @@
+{
+  "name": {{ package_name | tojson }},
+  "version": "0.1.0",
+  "description": {{ description | tojson }},
+  "author": {{ author_name | tojson }},
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/{{ github_owner }}/{{ repository_name }}.git"
+  },
+  "engines": { "node": ">=24" },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src tests",
+    "fix": "oxlint --fix src tests",
+    "format": "oxfmt src tests scripts tsdown.config.ts",
+    "test": "vitest run",
+    "test:failed": "vitest run --last-failed --passWithNoTests",
+    "test:changed": "vitest run --changed --passWithNoTests",
+    "coverage": "vitest run --coverage",
+    "build": "tsdown",
+    "package:check": "publint --strict && attw --pack . --profile esm-only",
+    "test:package": "node scripts/smoke-package.mjs",
+    "deps:unused": "knip",
+    "release:dry": "npm publish --dry-run --ignore-scripts",
+    "clean": "node scripts/clean.mjs"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.0",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "knip": "^5.0.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.96.0",
+    "publint": "^0.3.8",
+    "tsdown": "0.23.8",
+    "typescript": "^6.0.3",
+    "vitest": "5.1.2"
+  }
+}

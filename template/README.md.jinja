@@ -1,0 +1,26 @@
+# {{ package_name }}
+
+{{ description }}
+
+## Usage
+
+```sh
+npm install {{ package_name }}
+```
+
+```ts
+import { greet } from "{{ package_name }}";
+greet("npm"); // Hello, npm!
+```
+
+Replace the example API and its tests with your actual module functionality.
+
+## Development
+
+Node.js 24, npm, Git and Go Task are required. Run `task init`, `task lint`, `task test`, `task build`. Commit generated lockfiles. `task release` checks release readiness without publishing.
+
+{% if local_dev_mcp %}
+## Local dev-mcp
+
+Installed by `task init`, or independently via `task mcp:init`. Configure your MCP client from the repository root using the generated .mcp.json. See .dev-mcp/README.md for standalone operation and removal.
+{% endif %}

@@ -1,0 +1,41 @@
+_min_copier_version: "9.14.1"
+_subdirectory: template
+_templates_suffix: .jinja
+
+package_name:
+  type: str
+  help: npm name (unscoped or @scope/name)
+  default: my-npm-module
+  validator: >-
+    {% if not (package_name | regex_search('^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$')) or package_name | length > 214 %}
+    Use a lowercase npm name, optionally scoped, up to 214 characters.
+    {% endif %}
+
+description:
+  type: str
+  default: A lightweight TypeScript library.
+
+author_name:
+  type: str
+  default: Ruchir Chawdhry
+
+github_owner:
+  type: str
+  default: RuchirChawdhry
+
+repository_name:
+  type: str
+  default: "{{ package_name.split('/')[-1] }}"
+  validator: >-
+    {% if not (repository_name | regex_search('^[A-Za-z0-9][A-Za-z0-9._-]*$')) %}
+    Use a valid GitHub repository name.
+    {% endif %}
+
+local_dev_mcp:
+  type: bool
+  default: true
+  help: Include the removable standalone development MCP server.
+
+_message_after_copy: |
+  Run git init -b main (if necessary), then task init, task test and task build.
+  Commit the generated lockfiles. Publishing is not automatic.

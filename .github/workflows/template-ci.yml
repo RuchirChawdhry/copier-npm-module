@@ -1,0 +1,53 @@
+name: Template validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+        mcp: ['true', 'false']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install copier==9.14.1 pytest
+      - run: python -m pytest -q
+      - run: copier copy --defaults --vcs-ref=HEAD --data package_name=@example/template-smoke --data local_dev_mcp=${{ matrix.mcp }} . .ci-generated
+      - working-directory: .ci-generated
+        run: npm install --no-audit --no-fund
+      - working-directory: .ci-generated
+        run: npm run lint
+      - working-directory: .ci-generated
+        run: npm run typecheck
+      - working-directory: .ci-generated
+        run: npm test
+      - working-directory: .ci-generated
+        run: npm run build
+      - working-directory: .ci-generated
+        run: npm run package:check
+      - working-directory: .ci-generated
+        run: npm run test:package
+      - if: matrix.mcp == 'true'
+        working-directory: .ci-generated/.dev-mcp
+        run: npm install --no-audit --no-fund
+      - if: matrix.mcp == 'true'
+        working-directory: .ci-generated/.dev-mcp
+        run: npm test
