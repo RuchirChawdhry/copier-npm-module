@@ -80,6 +80,13 @@ function reverseAdjacency(model) {
   return graph;
 }
 
+// Enqueue each file once so circular imports cannot repeat traversal.
+function enqueueDependent(file, depth, seen, queue) {
+  if (seen.has(file)) return;
+  seen.add(file);
+  queue.push({ file, depth });
+}
+
 // Breadth-first traversal gives minimum distance and terminates on cycles.
 function dependents(model, path, depth) {
   const graph = reverseAdjacency(model);
@@ -88,9 +95,7 @@ function dependents(model, path, depth) {
   for (const item of queue) {
     if (item.depth >= depth) continue;
     for (const next of graph.get(item.file) ?? []) {
-      if (seen.has(next)) continue;
-      seen.add(next);
-      queue.push({ file: next, depth: item.depth + 1 });
+      enqueueDependent(next, item.depth + 1, seen, queue);
     }
   }
   return queue.slice(1);

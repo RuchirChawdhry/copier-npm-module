@@ -8,6 +8,7 @@ const a = "src/a.ts";
 const b = "src/b.ts";
 const c = "src/c.ts";
 const t = "tests/c.test.ts";
+// Create representative resolved or unresolved module edges for graph tests.
 const edge = (file, to) => ({ file, to, typeOnly: false });
 const model = {
   project: { name: "fixture", version: "1.0.0", format: "module" }, git: {},
