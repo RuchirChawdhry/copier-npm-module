@@ -52,17 +52,21 @@ export function target(checker, node) {
   return symbol?.valueDeclaration ?? symbol?.declarations?.[0];
 }
 
-// Keep source comments concise without inventing a purpose from the name.
-function purpose(node, checker) {
-  const symbol = node.name && checker.getSymbolAtLocation(node.name);
-  const docs = symbol && ts.displayPartsToString(symbol.getDocumentationComment(checker));
-  if (docs) return docs.split("\n")[0];
+// Read a preceding source comment when the compiler has no JSDoc description.
+function leadingPurpose(node) {
   const owner = ts.isVariableDeclaration(node) ? node.parent.parent : node;
   const file = owner.getSourceFile();
   const ranges = ts.getLeadingCommentRanges(file.text, owner.pos) ?? [];
   const last = ranges.at(-1);
   if (!last) return null;
-  return file.text.slice(last.pos, last.end).replace(/^\/[/\*]+|\*\/$/g, "").trim().split("\n")[0].trim();
+  return file.text.slice(last.pos, last.end).replace(/^\/[/*]+|\*\/$/g, "").trim().split("\n")[0].trim();
+}
+
+// Keep source comments concise without inventing a purpose from the name.
+function purpose(node, checker) {
+  const symbol = node.name && checker.getSymbolAtLocation(node.name);
+  const docs = symbol && ts.displayPartsToString(symbol.getDocumentationComment(checker));
+  return docs ? docs.split("\n")[0] : leadingPurpose(node);
 }
 
 // Derive overload-aware type signatures directly from compiler types.

@@ -19,13 +19,18 @@ export function generateIndex() {
     qualityAvailable: model.quality.unused.available && model.quality.lint.available };
 }
 
+// Compare source revision and fingerprint independently of artifact integrity.
+function sameSnapshot(model, git) {
+  return model.git.commit === git.commit && model.git.fingerprint === git.fingerprint;
+}
+
 // Distinguish missing and stale artifacts without running expensive semantic analysis.
 export function indexStatus() {
   const git = { commit: revision(), fingerprint: fingerprint(inventory()) };
   if (!existsSync(data) || !existsSync(markdown)) return { state: "missing", git };
   try {
     const model = JSON.parse(readFileSync(data, "utf8"));
-    const same = model.git.commit === git.commit && model.git.fingerprint === git.fingerprint;
+    const same = sameSnapshot(model, git);
     const valid = renderIndex(model) === readFileSync(markdown, "utf8");
     return { state: same && valid ? "current" : "stale", git, indexed: model.git };
   } catch {
