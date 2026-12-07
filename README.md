@@ -32,7 +32,7 @@ The standalone MCP server is enabled by default; use `--data local_dev_mcp=false
 ## Template development
 
 ```sh
-uv run --no-project --with copier==9.14.1 --with pytest pytest -q
+uv run --no-project --with-requirements tests/requirements.txt pytest -q
 ```
 
 CI renders both MCP variants and installs and tests generated packages. This template uses the same Copier subdirectory and answer-file conventions as copier-python-cli.

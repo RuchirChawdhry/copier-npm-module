@@ -8,7 +8,7 @@ description: Validate changes to the Copier template itself.
 From a clone of the source repository:
 
 ```sh
-uv run --no-project --with copier==9.14.1 --with pytest pytest -q
+uv run --no-project --with-requirements tests/requirements.txt pytest -q
 ```
 
 CI renders the template with local MCP enabled and disabled, installs dependencies and runs package validation. Review the [Actions results](https://github.com/RuchirChawdhry/copier-npm-module/actions) before declaring changes complete.

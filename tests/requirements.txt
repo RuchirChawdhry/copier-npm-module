@@ -1,2 +1,2 @@
-copier==9.14.1
+copier==9.19.1
 pytest==9.2.0
