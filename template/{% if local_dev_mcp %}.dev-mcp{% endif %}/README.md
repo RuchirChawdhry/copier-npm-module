@@ -51,3 +51,9 @@ All 21 sections are present, with coverage deliberately excluded. Git-visible, n
 | registry_info | {} | Public npm metadata for this package only |
 
 Collection queries accept limit (1–100, default 30) and offset. Graph depths are 1–10. Index queries reuse the fingerprint-validated JSON snapshot, regenerating the generated artifacts only if stale. Call graph direction applies to a symbol ID; path filters call sites. Related tests are static candidates, not coverage or execution evidence. Metrics are AST estimates. Registry lookup is an unauthenticated, time-bounded GET to the public npm registry; 404 is not proof of name availability, and network failure is explicitly unavailable. Release status never publishes, stages, builds or claims readiness based on old artifacts. No project discovery tool is needed: this MCP serves exactly one project.
+
+## MCP SDK v2
+
+The local server uses the official split SDK: @modelcontextprotocol/server 2.4.0, Zod >=4.2 within major 4, and @modelcontextprotocol/client 2.4.0 as a test-only dependency. The serveStdio factory serves both the 2025-era protocol and 2026-07-28 protocol. Existing .mcp.json, tool names, argument schemas, JSON text results and project-local architecture are retained. No HTTP adapter or third-party MCP framework is needed. Existing generated projects should update with Copier, review the changed private MCP manifest, run task deps:lock and task init, then task mcp:test. The tests exercise real stdio connections for both protocol eras.
+
+Official migration guide: https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2

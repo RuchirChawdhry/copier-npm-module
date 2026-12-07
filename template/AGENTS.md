@@ -54,3 +54,7 @@ Use scoped queries and small limits (default 30, maximum 100). Verify returned l
 - Commit lockfiles and reviewed API reports. Never stage, register trust, approve, reject, dispatch a staging run, create a GitHub release or publish without explicit maintainer authorization. Authentication/2FA commands are maintainer-only.
 - A validation-only release workflow is safe to request when authorized to run CI; staging is a separate explicit input. Never put npm credentials or OTPs in files, prompts or CI logs.
 - After approval, verify the published artifact using the original candidate receipt. Do not rebuild and claim it is the same artifact. Public metadata cannot reveal pending stages.
+
+## MCP SDK
+
+The local dev-mcp uses official MCP SDK v2 over stdio. Preserve the tool contract and use Standard Schema-compatible `z.object()` inputs when adding tools. Test both protocol eras with `task mcp:test`.

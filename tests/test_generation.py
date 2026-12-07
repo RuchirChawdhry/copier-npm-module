@@ -39,6 +39,10 @@ def test_render(tmp_path, local_dev_mcp, name):
 
     if local_dev_mcp:
         mcp = json.loads((dst / ".dev-mcp/package.json").read_text())
+        assert mcp["dependencies"]["@modelcontextprotocol/server"] == "2.4.0"
+        assert mcp["devDependencies"]["@modelcontextprotocol/client"] == "2.4.0"
+        assert "@modelcontextprotocol/sdk" not in mcp["dependencies"]
+        assert "@modelcontextprotocol/server" not in package["devDependencies"]
         for dependency in ["@ast-grep/napi", "@ast-grep/cli", "@phenomnomnominal/tsquery", "oxc-parser", "ts-morph"]:
             assert dependency in mcp["dependencies"]
             assert dependency not in package["devDependencies"]
